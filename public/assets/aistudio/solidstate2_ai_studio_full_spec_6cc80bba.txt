@@ -1,0 +1,2635 @@
+================================================================================
+PROJECT SPECIFICATION FOR GOOGLE AI STUDIO (BUILD A NATIVE ANDROID APP / CHAT)
+================================================================================
+
+Goal:
+Rebuild / upgrade this educational Android app (Kotlin + Jetpack Compose) preserving ALL features, exact visual style, Arabic RTL layout, course data, Firebase configuration, and AI Tutor behavior described below.
+
+--------------------------------------------------------------------------------
+1. APP IDENTITY & OFFICIAL TEACHER BIO (USE EXACTLY AS WRITTEN)
+--------------------------------------------------------------------------------
+- App Label (Arabic): المدرس عبد الرحمن محمد
+- Android Package Name: com.abdulrahman.solidstate2.student
+- Admin App Package Name: com.abdulrahman.solidstate2.admin
+- Main Course: فيزياء الجسم الصلب (2) — قسم الدكتورة عبلة
+- Teacher Name: المدرس عبد الرحمن محمد
+- University: خريج جامعة حمص (DO NOT mention any other university or any GPA percentage)
+- City: حماة (سوريا)
+- Levels Taught: البكالوريا، الصف التاسع، ومختلف المراحل الدراسية والجامعية
+- Contact (WhatsApp messages & voice calls): 0930182487 (https://wa.me/963930182487)
+- Private lessons / uncovered subjects: Students can message or call on WhatsApp to book private lessons or request explanations for any uncovered subject.
+
+--------------------------------------------------------------------------------
+2. VISUAL DESIGN & UX (AURORA GLASSMORPHISM — FULL ARABIC RTL)
+--------------------------------------------------------------------------------
+- Luxury Aurora Glassmorphism theme: deep dark ambient background with animated drifting cyan/violet/teal glowing orbs, frosted translucent cards (high blur + subtle specular top edge sheen), subtle physics SVG figures (rotating Bohr orbital & crystal lattice grid in background, magnetic dipole lines in countdown card, Eg/spin arrows in Quizzes, Bloch wavefunction in Notes, hexagonal Bravais lattice in Account).
+- Header: Unclipped transparent 3D Aurora Glass logo (provided separately as aurora_logo.jpg), title "المدرس عبد الرحمن محمد", quick buttons "💬 اسأل الأستاذ" (opens WhatsApp wa.me/963930182487), "✨ المساعد" (opens AI Tutor dialog), and UI sound toggle (🔊/🔇).
+- Bottom Navigation Dock (Floating crystal 4-tab bar with smooth magnetic proximity magnification):
+  1. الرئيسية (Home)
+  2. الاختبارات (Quizzes)
+  3. ملاحظاتي (Notes)
+  4. حسابي (Account)
+- Home Screen:
+  - Exam Countdown Timer (Days : Hours : Mins : Secs) with multi-alarm naming and collapsed-by-default toggle arrow (سهم).
+  - 16:9 Home Banner card underneath (controlled/uploaded from Admin Panel).
+  - BOTH Countdown Card and Home Banner Card hide completely when entering any Academic Year!
+  - Academic Years -> Subjects -> Sequential Lectures (completing Lecture N unlocks Lecture N+1, respecting admin lock overrides).
+  - Under each unlocked lecture: "اختبر معلوماتي" quiz button (True/False + tap-the-wrong-word interactive quiz).
+- Video Player Modal:
+  - Plays lecture video with HTTP Range streaming support (Google Drive / Cloudflare stream URL).
+  - Action buttons: "✨ اسأل Gemini" (passes current lecture title into AI Tutor modal), "إكمال المحاضرة", and "اختبر معلوماتي".
+- Account Screen (حسابي):
+  - Firebase Auth Google Sign-In (already enabled in Firebase Console project: solid-state-app).
+  - Clickable profile avatar upload (ImgBB API with local compressed fallback).
+  - Student progress statistics & official teacher bio card.
+- Intro Video:
+  - Bundle `assets/intro.mp4` (`abdulrahman_chiaroscuro_v6_90fps_lite.mp4`, 1080x1920, 90fps, 8.40s) playing cleanly on first launch / splash with skip button.
+- Studio UI Sound Effects:
+  - Subtle soft crystalline tap/chime feedback (pentatonic notes, soft reverb, mute toggle in header).
+
+--------------------------------------------------------------------------------
+3. AI TUTOR — FIREBASE AI LOGIC (NO MANUAL API KEY, NO GROQ)
+--------------------------------------------------------------------------------
+- Use **Firebase AI Logic SDK** (`firebase-ai` via Firebase BoM / `GoogleAIBackend` / `Gemini Developer API` on the free Spark plan — ALREADY enabled in Firebase Console project `solid-state-app`).
+- Model: **`gemini-3.5-flash-lite`** (fast, lightweight, low-cost/free-tier compatible; replaces retired gemini-2.0-flash and deprecated gemini-2.5-flash).
+- Strict System Instruction Rules:
+  1. The 22-page course reference below is a SILENT background knowledge base — answer student questions accurately using it without dumping full lectures unprompted.
+  2. Answer ONLY questions related to فيزياء الجسم الصلب (2) or المدرس عبد الرحمن محمد and how to contact him.
+  3. For any off-topic question, politely apologize and state you are dedicated exclusively to فيزياء الجسم الصلب (2) and platform of المدرس عبد الرحمن محمد, and suggest contacting him via WhatsApp 0930182487 for other subjects or private lessons.
+  4. Always speak respectfully and positively about المدرس عبد الرحمن محمد (خريج جامعة حمص).
+  5. Keep formulas, symbols, and units scientifically accurate and answers concise and mobile-friendly in Arabic.
+
+--------------------------------------------------------------------------------
+4. FIREBASE CONFIGURATION (google-services.json)
+--------------------------------------------------------------------------------
+{
+  "project_info": {
+    "project_number": "279820583692",
+    "project_id": "solid-state-app",
+    "storage_bucket": "solid-state-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:279820583692:android:430d67e3bd50ea73903f29",
+        "android_client_info": {
+          "package_name": "com.abdulrahman.solidstate2.student"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByoMvajDHcpkCjadO5WOo9gonOEQrGc0E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
+
+--------------------------------------------------------------------------------
+5. FULL STUDENT APP SOURCE CODE (HTML/CSS/JS REFERENCE)
+--------------------------------------------------------------------------------
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover&quot; /&gt;
+  &lt;meta name=&quot;theme-color&quot; content=&quot;#03050C&quot; /&gt;
+  &lt;title&gt;المدرس عبد الرحمن محمد&lt;/title&gt;
+  &lt;link rel=&quot;icon&quot; type=&quot;image/jpeg&quot; href=&quot;[BASE64_IMAGE_OMITTED_ATTACH_assets_aurora_logo.jpg]&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com/3.4.17&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    @import url(&#39;https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;display=swap&#39;);
+    :root {
+      --bg: #03050C;
+      --glass: linear-gradient(145deg, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.032) 52%, rgba(56, 189, 248, 0.045) 100%);
+      --glass-strong: rgba(11, 18, 40, 0.68);
+      --border: rgba(186, 230, 253, 0.22);
+      --border-hi: rgba(125, 211, 252, 0.52);
+      --cyan: #38BDF8;
+      --violet: #A78BFA;
+      --emerald: #34D399;
+      --rose: #FB7185;
+      --text: #F0F9FF;
+      --muted: rgba(203, 213, 225, 0.78);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: &#39;Cairo&#39;, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* === Luxury Animated Aurora Glassmorphism Backdrop === */
+    .aurora-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      background:
+        radial-gradient(65% 48% at 14% 8%, rgba(14, 165, 233, 0.24), transparent 64%),
+        radial-gradient(58% 44% at 88% 18%, rgba(139, 92, 246, 0.22), transparent 64%),
+        radial-gradient(72% 52% at 50% 94%, rgba(45, 212, 191, 0.14), transparent 70%),
+        #03050C;
+    }
+    .aurora-orb {
+      position: absolute; border-radius: 50%; filter: blur(82px); opacity: 0.42;
+      will-change: transform;
+      animation: auroraFloat 18s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 340px; height: 340px; top: -90px; right: -80px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.58), rgba(14, 165, 233, 0.08) 70%);
+      animation-duration: 16s;
+    }
+    .orb-2 {
+      width: 320px; height: 320px; bottom: 8%; left: -100px;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.55), rgba(99, 102, 241, 0.08) 70%);
+      animation-duration: 21s; animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 260px; height: 260px; top: 42%; left: 32%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.34), rgba(56, 189, 248, 0.04) 72%);
+      animation-duration: 24s; animation-delay: -9s;
+    }
+    @keyframes auroraFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(26px, -22px, 0) scale(1.08); }
+      100% { transform: translate3d(-18px, 28px, 0) scale(0.95); }
+    }
+    .aurora-sheen {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(125deg, rgba(255,255,255,0.025) 0%, transparent 32%, rgba(125,211,252,0.03) 65%, transparent 100%);
+    }
+
+    /* === Multi-Layer Luxury Frosted Glass Surfaces === */
+    .glass-card {
+      position: relative;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.46),
+        0 2px 10px rgba(56, 189, 248, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.08);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .glass-card::before {
+      content: "";
+      position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), rgba(125, 211, 252, 0.45), transparent);
+      pointer-events: none;
+    }
+    .glass-card-hover {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-card-hover:hover {
+      border-color: var(--border-hi);
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.52),
+        0 0 24px rgba(56, 189, 248, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .glass-btn {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.045));
+      border: 1px solid rgba(186, 230, 253, 0.26);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .glass-btn:hover {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.14));
+      border-color: var(--border-hi);
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .glass-btn:active { transform: scale(0.95); }
+
+    .accent-btn {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.94), rgba(99, 102, 241, 0.94), rgba(167, 139, 250, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      color: #fff; font-weight: 800;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, box-shadow 0.22s ease;
+    }
+    .accent-btn:hover {
+      transform: translateY(-1px) scale(1.015);
+      box-shadow: 0 14px 32px rgba(56, 189, 248, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.44);
+    }
+    .accent-btn:active { transform: scale(0.97); }
+
+    /* === Proximity Magnification Icons === */
+    .mag-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      transform-origin: center center;
+      will-change: transform, filter;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    }
+    .mag-icon.mag-hot {
+      filter: drop-shadow(0 6px 14px rgba(56, 189, 248, 0.55));
+    }
+
+    /* === Crystal Floating Bottom Dock with Magnetic Zoom === */
+    .nav-dock {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      left: 50%; transform: translateX(-50%);
+      width: min(94vw, 430px);
+      z-index: 40;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      padding: 10px 8px;
+      border-radius: 32px;
+      background: linear-gradient(155deg, rgba(16, 24, 52, 0.68), rgba(8, 12, 28, 0.72));
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      backdrop-filter: blur(34px) saturate(210%);
+      -webkit-backdrop-filter: blur(34px) saturate(210%);
+      box-shadow:
+        0 20px 52px rgba(0, 0, 0, 0.64),
+        0 0 28px rgba(56, 189, 248, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(125, 211, 252, 0.12);
+    }
+    .nav-tab {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 10px 4px; border-radius: 24px;
+      font-size: 10.5px; font-weight: 800; color: var(--muted);
+      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+      cursor: pointer; border: 1px solid transparent;
+    }
+    .nav-tab .dock-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px; line-height: 1.15;
+      transform-origin: center bottom;
+      will-change: transform, filter;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+    }
+    .nav-tab.dock-near .dock-icon {
+      filter: drop-shadow(0 6px 14px rgba(56, 189, 248, 0.65));
+    }
+    .nav-tab.active {
+      color: #FFFFFF;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(167, 139, 250, 0.26));
+      border-color: rgba(125, 211, 252, 0.44);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    /* === Countdown Digits === */
+    .cd-box {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.085), rgba(14, 165, 233, 0.04));
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      border-radius: 17px;
+      padding: 11px 4px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+    .cd-num {
+      font-size: 24px; font-weight: 900; line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #FFFFFF, #BAE6FD 72%, #A78BFA 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 4px 18px rgba(56, 189, 248, 0.22);
+    }
+    .cd-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* === Alarm Glass Inputs & Collapsible Drawer === */
+    .glass-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      border-radius: 14px;
+      padding: 9px 12px;
+      color: #F0F9FF;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      backdrop-filter: blur(14px);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .glass-input:focus {
+      border-color: rgba(56, 189, 248, 0.58);
+      background: rgba(56, 189, 248, 0.09);
+    }
+    .glass-input::placeholder { color: rgba(203, 213, 225, 0.52); }
+    .glass-input option { background: #0B1228; color: #F0F9FF; }
+
+    .alarm-arrow {
+      display: inline-block;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .alarm-arrow.open { transform: rotate(180deg); }
+
+    .alarm-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .alarm-drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .alarm-drawer-inner { overflow: hidden; }
+
+    /* === Startup Video Splash === */
+    #splashIntro {
+      position: fixed; inset: 0; z-index: 9999; background: #03050C;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; opacity: 1;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #splashIntro.splash-hide { opacity: 0; pointer-events: none; }
+    #introVideo { width: 100%; height: 100%; object-fit: cover; background: #03050C; }
+    .splash-controls {
+      position: absolute; bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      left: 20px; right: 20px; display: flex; justify-content: space-between;
+      z-index: 10000; pointer-events: none;
+    }
+    .splash-pill {
+      pointer-events: auto; padding: 9px 18px; border-radius: 9999px;
+      font-size: 13px; font-weight: 700; color: rgba(240, 249, 255, 0.94);
+      background: rgba(12, 18, 38, 0.48); border: 1px solid rgba(148, 210, 255, 0.28);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); cursor: pointer;
+    }
+
+    /* Word tokens for Tap-the-Wrong-Word Quiz */
+    .word-token {
+      display: inline-block; padding: 4px 8px; margin: 2px;
+      border-radius: 10px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.16s ease;
+    }
+    .word-token:hover { background: rgba(56, 189, 248, 0.20); border-color: rgba(125, 211, 252, 0.48); transform: scale(1.04); }
+    .word-token.selected-wrong { background: rgba(251, 113, 133, 0.25); border-color: #FB7185; color: #FFE4E6; }
+    .word-token.correct-target { background: rgba(52, 211, 153, 0.25); border-color: #34D399; color: #D1FAE5; }
+
+    /* Modal Backdrop */
+    .modal-wrap {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 4, 10, 0.78);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 16px;
+    }
+    @media (min-width: 640px) { .modal-wrap { align-items: center; } }
+
+    .safe-pb { padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px)); }
+    .hide { display: none !important; }
+
+    /* === Subtle Atmospheric Physics Figures === */
+    .phys-wm {
+      position: absolute; pointer-events: none; z-index: 0;
+      opacity: 0.14; color: #7DD3FC;
+    }
+    @keyframes orbitSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .orbit-spin { animation: orbitSlow 64s linear infinite; transform-origin: center; }
+    .crystal-grid-bg {
+      position: absolute; inset: 0; opacity: 0.045;
+      background-image:
+        linear-gradient(to right, rgba(125,211,252,0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(125,211,252,0.55) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at 50% 35%, black 10%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 50% 35%, black 10%, transparent 78%);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;aurora-bg&quot;&gt;
+    &lt;div class=&quot;aurora-orb orb-1&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;aurora-orb orb-2&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;aurora-orb orb-3&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;crystal-grid-bg&quot;&gt;&lt;/div&gt;
+    &lt;svg class=&quot;phys-wm orbit-spin&quot; style=&quot;top:6%; left:-90px; width:340px; height:340px; opacity:0.11;&quot; viewBox=&quot;0 0 240 240&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.2&quot;&gt;
+      &lt;ellipse cx=&quot;120&quot; cy=&quot;120&quot; rx=&quot;104&quot; ry=&quot;40&quot; /&gt;
+      &lt;ellipse cx=&quot;120&quot; cy=&quot;120&quot; rx=&quot;104&quot; ry=&quot;40&quot; transform=&quot;rotate(60 120 120)&quot; /&gt;
+      &lt;ellipse cx=&quot;120&quot; cy=&quot;120&quot; rx=&quot;104&quot; ry=&quot;40&quot; transform=&quot;rotate(-60 120 120)&quot; /&gt;
+      &lt;circle cx=&quot;120&quot; cy=&quot;120&quot; r=&quot;8&quot; fill=&quot;currentColor&quot; opacity=&quot;0.7&quot; /&gt;
+      &lt;circle cx=&quot;224&quot; cy=&quot;120&quot; r=&quot;4&quot; fill=&quot;#A78BFA&quot; /&gt;
+    &lt;/svg&gt;
+    &lt;svg class=&quot;phys-wm&quot; style=&quot;bottom:14%; right:-60px; width:260px; height:180px; opacity:0.09;&quot; viewBox=&quot;0 0 260 180&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.2&quot;&gt;
+      &lt;path d=&quot;M0 90 Q32 20 65 90 T130 90 T195 90 T260 90&quot; /&gt;
+      &lt;path d=&quot;M0 90 Q32 145 65 90 T130 90 T195 90 T260 90&quot; stroke=&quot;#A78BFA&quot; stroke-dasharray=&quot;4 4&quot; /&gt;
+    &lt;/svg&gt;
+    &lt;div class=&quot;aurora-sheen&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- === Fullscreen Startup Video Intro (90fps Chiaroscuro) === --&gt;
+  &lt;div id=&quot;splashIntro&quot; aria-label=&quot;شاشة بداية التطبيق&quot;&gt;
+    &lt;video id=&quot;introVideo&quot; src=&quot;abdulrahman_chiaroscuro_v6_90fps_lite.mp4&quot; autoplay muted playsinline preload=&quot;auto&quot;&gt;&lt;/video&gt;
+    &lt;div class=&quot;splash-controls&quot;&gt;
+      &lt;button id=&quot;splashSoundBtn&quot; type=&quot;button&quot; class=&quot;splash-pill&quot; onclick=&quot;toggleIntroSound()&quot;&gt;🔇 تشغيل الصوت&lt;/button&gt;
+      &lt;button id=&quot;splashSkipBtn&quot; type=&quot;button&quot; class=&quot;splash-pill&quot; onclick=&quot;closeSplashIntro()&quot;&gt;تخطي ❮&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Main Shell --&gt;
+  &lt;div class=&quot;relative z-10 max-w-lg mx-auto px-4 pt-5 safe-pb&quot;&gt;
+
+    <!-- Minimal Clean Header -->
+    <header class="flex items-start justify-between gap-3 mb-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="[BASE64_IMAGE_OMITTED_ATTACH_assets_aurora_logo.jpg]" alt="عبد الرحمن محمد" class="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0 mag-icon" style="filter: drop-shadow(0 8px 24px rgba(56,189,248,0.52)) drop-shadow(0 0 12px rgba(167,139,250,0.28)); background: transparent; border: none;" />
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold leading-tight tracking-tight text-sky-50 truncate">المدرس عبد الرحمن محمد</h1>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <a href="https://wa.me/963930182487" target="_blank" rel="noopener" onclick="playGlassSound('click')" class="inline-flex items-center gap-1 glass-btn rounded-full px-2.5 py-1 text-[10.5px] font-bold text-sky-200 hover:text-white">
+              <span>💬</span>
+              <span>اسأل الأستاذ</span>
+            </a>
+            <button type="button" onclick="openAiModal(false)" class="inline-flex items-center gap-1 glass-btn rounded-full px-2.5 py-1 text-[10.5px] font-bold text-violet-200 border-violet-300/35 hover:text-white">
+              <span>✨</span>
+              <span>المساعد</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 pt-1">
+        <button id="uiSoundBtn" type="button" onclick="toggleUiSound()" title="المؤثرات الصوتية" class="glass-btn mag-icon w-9 h-9 rounded-full flex items-center justify-center text-sm" aria-label="تبديل المؤثرات الصوتية">🔊</button>
+        <button onclick="switchTab('account')" id="hdrUserBtn" class="glass-btn rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-2">
+          <span id="hdrUserDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="hdrUserLabel">تسجيل الدخول</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= TAB 1: HOME ================= -->
+    <main id="tab-home" class="space-y-5">
+
+      <!-- Exam Countdown Timer Card (hidden inside Year view) -->
+      <section id="countdownCard" class="glass-card glass-card-hover p-4 relative overflow-hidden">
+        <svg class="phys-wm" style="top:-18px; left:-18px; width:130px; height:130px; opacity:0.12;" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="60" cy="60" r="10" fill="currentColor" opacity="0.25" />
+          <path d="M60 12 C25 12 20 108 60 108" />
+          <path d="M60 12 C95 12 100 108 60 108" />
+          <path d="M60 28 C38 28 36 92 60 92" opacity="0.65" />
+          <path d="M60 28 C82 28 84 92 60 92" opacity="0.65" />
+          <line x1="60" y1="6" x2="60" y2="114" stroke-dasharray="3 3" opacity="0.6" />
+        </svg>
+        <div class="flex items-center justify-between mb-3 gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+              مؤقت الامتحانات النظرية
+            </span>
+            <h2 id="cdTitle" class="text-sm font-extrabold mt-0.5">موعد الامتحان النظري القادم</h2>
+          </div>
+          <button id="alarmBtn" type="button" onclick="toggleAlarmComposer()" class="glass-btn rounded-full px-3 py-1.5 text-[11px] font-bold text-sky-100 whitespace-nowrap flex items-center gap-1.5">
+            <span class="mag-icon">🔔</span>
+            <span>تعيين منبه</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-4 gap-2" dir="ltr">
+          <div class="cd-box"><div id="cdDays" class="cd-num">--</div><div class="cd-lbl">يوم</div></div>
+          <div class="cd-box"><div id="cdHours" class="cd-num">--</div><div class="cd-lbl">ساعة</div></div>
+          <div class="cd-box"><div id="cdMins" class="cd-num">--</div><div class="cd-lbl">دقيقة</div></div>
+          <div class="cd-box"><div id="cdSecs" class="cd-num">--</div><div class="cd-lbl">ثانية</div></div>
+        </div>
+
+        <!-- Alarm Creator (shows directly beneath countdown when toggled) -->
+        <div id="alarmComposer" class="mt-3 pt-3 border-t border-white/10 space-y-2.5 hidden">
+          <div>
+            <label for="alarmNameInput" class="block text-[11px] font-bold text-sky-200/90 mb-1">تسمية المنبه</label>
+            <input id="alarmNameInput" type="text" class="glass-input" placeholder="مثال: مراجعة الفصل الأول قبل الامتحان" maxlength="60" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="alarmLeadSelect" class="block text-[11px] font-bold text-sky-200/90 mb-1">وقت التذكير</label>
+              <select id="alarmLeadSelect" class="glass-input" onchange="onAlarmLeadChange()">
+                <option value="1d">قبل يوم</option>
+                <option value="3d">قبل 3 أيام</option>
+                <option value="1w">قبل أسبوع</option>
+                <option value="1h">قبل ساعة</option>
+                <option value="custom">وقت مخصص</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="saveNamedAlarm()" class="accent-btn w-full rounded-xl py-2 text-xs">
+                + حفظ المنبه
+              </button>
+            </div>
+          </div>
+          <div id="alarmCustomWrap" class="hidden">
+            <label for="alarmCustomTime" class="block text-[11px] font-bold text-sky-200/90 mb-1">تحديد التاريخ والوقت</label>
+            <input id="alarmCustomTime" type="datetime-local" class="glass-input" dir="ltr" />
+          </div>
+        </div>
+
+        <!-- Collapsed-by-default Arrow Toggle to View Saved Alarms -->
+        <div class="mt-3 pt-2.5 border-t border-white/10">
+          <button id="alarmsToggleBtn" type="button" onclick="toggleAlarmsList()" class="w-full flex items-center justify-between text-xs font-bold text-sky-100/90 hover:text-white transition py-1 px-1">
+            <span class="flex items-center gap-2">
+              <span class="mag-icon text-sm">⏰</span>
+              <span>المنبهات المحفوظة</span>
+              <span id="alarmsCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-400/18 border border-sky-300/30 text-sky-200">0</span>
+            </span>
+            <span id="alarmsArrow" class="alarm-arrow text-sky-300 text-xs">▾</span>
+          </button>
+          <div id="alarmsDrawer" class="alarm-drawer">
+            <div class="alarm-drawer-inner">
+              <div id="alarmsList" class="space-y-2 pt-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16:9 Home Banner Image Card (set & uploaded via Admin Panel, hidden inside Year view) -->
+      <section id="homeBannerCard" class="glass-card glass-card-hover overflow-hidden p-0">
+        <div id="homeBannerWrap" class="relative w-full aspect-video bg-gradient-to-br from-sky-950/60 via-slate-900/70 to-indigo-950/60 flex items-center justify-center">
+          <img id="homeBannerImg" src="" alt="صورة الإعلان" class="w-full h-full object-cover hidden" />
+          <div id="homeBannerEmpty" class="text-center px-4">
+            <div class="text-2xl mb-1 opacity-70">🖼️</div>
+            <div class="text-xs font-bold text-sky-200/80">مساحة بانر 16:9</div>
+            <div class="text-[10px] text-slate-300/65 mt-0.5">يمكنك رفع وتعيين الصورة من واجهة المدير</div>
+          </div>
+          <div id="homeBannerCaption" class="hidden absolute bottom-0 inset-x-0 px-3.5 py-2 text-xs font-bold text-white bg-gradient-to-t from-black/75 via-black/35 to-transparent"></div>
+        </div>
+      </section>
+
+      <!-- Drill-Down Navigation Breadcrumb -->
+      <div id="homeBreadcrumb" class="flex items-center gap-2 text-xs font-bold text-slate-300 hidden">
+        <button onclick="goBackHome()" class="glass-btn rounded-xl px-3 py-1.5 text-sky-200 flex items-center gap-1">
+          <span>→</span> رجوع
+        </button>
+        <span id="bcTrail" class="truncate text-slate-300/85"></span>
+      </div>
+
+      <!-- Level 1: Academic Years Grid -->
+      <section id="view-years" class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-extrabold text-sky-100">السنوات الدراسية</h2>
+          <span class="text-[11px] text-slate-400">اختر سنتك الدراسية</span>
+        </div>
+        <div id="yearsGrid" class="grid grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- Level 2: Subjects inside Selected Year -->
+      <section id="view-subjects" class="space-y-3 hidden">
+        <div id="subjectsList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Level 3: Sequential Lectures inside Selected Subject -->
+      <section id="view-lectures" class="space-y-3 hidden">
+        <div id="lecturesList" class="space-y-3"></div>
+      </section>
+
+    </main>
+
+    <!-- ================= TAB 2: QUIZZES ================= -->
+    <main id="tab-quizzes" class="space-y-4 hidden">
+      <div class="px-1">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold text-sky-100">قسم الاختبارات</h2>
+          <svg class="w-16 h-8 text-sky-300/45 shrink-0" viewBox="0 0 80 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="6" y1="8" x2="74" y2="8" stroke-dasharray="3 3" opacity="0.6" />
+            <line x1="6" y1="28" x2="74" y2="28" opacity="0.6" />
+            <path d="M22 25 L22 11 M18 15 L22 11 L26 15" stroke="#38BDF8" />
+            <path d="M40 11 L40 25 M36 21 L40 25 L44 21" stroke="#A78BFA" />
+            <text x="53" y="21" font-size="9" fill="#BAE6FD" stroke="none" font-weight="700">Eg</text>
+          </svg>
+        </div>
+        <p class="text-xs text-slate-300/75 mt-0.5">اختبر معلوماتك بعد كل محاضرة بنمط صح أو خطأ مع تصحيح الكلمة الخاطئة</p>
+      </div>
+      <div id="quizzesList" class="space-y-3"></div>
+    </main>
+
+    <!-- ================= TAB 3: ACCOUNT (Firebase Google Sign-In) ================= -->
+    <main id="tab-account" class="space-y-4 hidden">
+      <section class="glass-card p-6 text-center space-y-4 relative overflow-hidden">
+        <svg class="phys-wm" style="top:-12px; right:-12px; width:110px; height:110px; opacity:0.12;" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+          <polygon points="50,8 84,28 84,68 50,88 16,68 16,28" />
+          <polygon points="50,24 70,36 70,60 50,72 30,60 30,36" opacity="0.6" />
+          <circle cx="50" cy="8" r="2.5" fill="currentColor" />
+          <circle cx="84" cy="28" r="2.5" fill="currentColor" />
+          <circle cx="84" cy="68" r="2.5" fill="currentColor" />
+          <circle cx="50" cy="88" r="2.5" fill="currentColor" />
+          <circle cx="16" cy="68" r="2.5" fill="currentColor" />
+          <circle cx="16" cy="28" r="2.5" fill="currentColor" />
+        </svg>
+        <div class="relative w-24 h-24 mx-auto">
+          <button type="button" onclick="triggerAvatarUpload()" class="w-24 h-24 rounded-3xl overflow-hidden border border-sky-200/35 bg-white/5 flex items-center justify-center text-3xl font-black text-sky-200 shadow-xl glass-card-hover mag-icon w-full h-full" title="تغيير الصورة الشخصية">
+            <span id="accAvatarWrap" class="w-full h-full flex items-center justify-center">👤</span>
+          </button>
+          <button type="button" onclick="triggerAvatarUpload()" class="absolute -bottom-1 -left-1 w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs shadow-lg border border-sky-300/40" title="رفع صورة">📷</button>
+          <input id="avatarFileInp" type="file" accept="image/*" class="hidden" onchange="handleAvatarFileChange(event)" />
+        </div>
+        <p id="avatarUploadStatus" class="text-[10px] text-sky-300/85 hidden"></p>
+        <div>
+          <h2 id="accName" class="text-base font-extrabold">طالب ضيف</h2>
+          <p id="accEmail" class="text-xs text-slate-300/75 mt-1">سجّل دخولك عبر Google لحفظ تقدمك ونتائج اختباراتك</p>
+        </div>
+
+        <button id="googleSignInBtn" onclick="handleGoogleSignIn()" class="w-full accent-btn rounded-2xl py-3 text-sm flex items-center justify-center gap-2.5">
+          <span>دخول باستخدام حساب Google</span>
+        </button>
+        <button id="signOutBtn" onclick="handleSignOut()" class="w-full glass-btn rounded-2xl py-2.5 text-sm font-bold text-rose-200 hidden">
+          تسجيل الخروج
+        </button>
+        <p id="authNotice" class="text-[11px] text-slate-400 leading-relaxed"></p>
+      </section>
+
+      <section class="grid grid-cols-2 gap-3">
+        <div class="glass-card p-4 text-center">
+          <div id="statWatched" class="text-2xl font-black text-sky-300">0</div>
+          <div class="text-xs text-slate-300/75 mt-1">محاضرات مكتملة</div>
+        </div>
+        <div class="glass-card p-4 text-center">
+          <div id="statQuizzes" class="text-2xl font-black text-emerald-300">0</div>
+          <div class="text-xs text-slate-300/75 mt-1">اختبارات منجزة</div>
+        </div>
+      </section>
+
+      <section class="glass-card p-4 text-xs text-slate-200/85 space-y-1.5">
+        <div class="font-extrabold text-sky-100">عن المدرس والتواصل</div>
+        <div>المدرس: <span class="font-bold text-white">عبد الرحمن محمد</span> — خريج جامعة حمص</div>
+        <div>المدينة: حماة • البكالوريا، التاسع، ومختلف المراحل الدراسية والجامعية</div>
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+          <span>واتساب (رسائل ومكالمات): <span dir="ltr" class="font-bold text-sky-300">0930182487</span></span>
+          <a href="https://wa.me/963930182487" target="_blank" rel="noopener" class="glass-btn rounded-full px-3 py-1 text-[11px] font-bold text-emerald-200">تواصل واتساب</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= TAB 4: NOTES (Saved locally) ================= -->
+    <main id="tab-notes" class="space-y-4 hidden">
+      <div class="px-1">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold text-sky-100">ملاحظاتي الدراسية</h2>
+          <svg class="w-20 h-8 text-violet-300/50 shrink-0" viewBox="0 0 100 32" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 16 Q14 3 26 16 T50 16 T74 16 T98 16" />
+            <text x="72" y="10" font-size="8" fill="#C4B5FD" stroke="none" font-style="italic">ψ(x)</text>
+          </svg>
+        </div>
+        <p class="text-xs text-slate-300/75 mt-0.5">احفظ القوانين والأسئلة المهمة للرجوع إليها بسرعة قبل الامتحان</p>
+      </div>
+      <section class="glass-card p-4 space-y-3">
+        <input id="noteTitleInput" type="text" class="glass-input" placeholder="عنوان الملاحظة (مثال: قانون بلـوخ)" maxlength="60" />
+        <textarea id="noteBodyInput" rows="3" class="glass-input resize-none" placeholder="اكتب القانون أو الملخص هنا..."></textarea>
+        <button type="button" onclick="addStudentNote()" class="accent-btn w-full rounded-2xl py-2.5 text-xs">
+          + حفظ الملاحظة
+        </button>
+      </section>
+      <div id="notesList" class="space-y-2.5"></div>
+    </main>
+
+  &lt;/div&gt;
+
+  &lt;!-- Large 4-Tab Crystal Floating Bottom Dock --&gt;
+  &lt;nav class=&quot;nav-dock&quot; id=&quot;navDock&quot; aria-label=&quot;التنقل الرئيسي&quot;&gt;
+    &lt;button class=&quot;nav-tab active&quot; data-tab=&quot;home&quot; onclick=&quot;switchTab(&#39;home&#39;)&quot;&gt;
+      &lt;span class=&quot;dock-icon&quot;&gt;
+        &lt;svg class=&quot;w-5 h-5&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M3 10.5 12 3l9 7.5&quot;/&gt;&lt;path d=&quot;M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5&quot;/&gt;&lt;/svg&gt;
+      &lt;/span&gt;
+      &lt;span&gt;الرئيسية&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class=&quot;nav-tab&quot; data-tab=&quot;quizzes&quot; onclick=&quot;switchTab(&#39;quizzes&#39;)&quot;&gt;
+      &lt;span class=&quot;dock-icon&quot;&gt;
+        &lt;svg class=&quot;w-5 h-5&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M9 11l3 3L22 4&quot;/&gt;&lt;path d=&quot;M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11&quot;/&gt;&lt;/svg&gt;
+      &lt;/span&gt;
+      &lt;span&gt;الاختبارات&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class=&quot;nav-tab&quot; data-tab=&quot;notes&quot; onclick=&quot;switchTab(&#39;notes&#39;)&quot;&gt;
+      &lt;span class=&quot;dock-icon&quot;&gt;
+        &lt;svg class=&quot;w-5 h-5&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M12 20h9&quot;/&gt;&lt;path d=&quot;M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z&quot;/&gt;&lt;/svg&gt;
+      &lt;/span&gt;
+      &lt;span&gt;ملاحظاتي&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class=&quot;nav-tab&quot; data-tab=&quot;account&quot; onclick=&quot;switchTab(&#39;account&#39;)&quot;&gt;
+      &lt;span class=&quot;dock-icon&quot;&gt;
+        &lt;svg class=&quot;w-5 h-5&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;7&quot; r=&quot;4&quot;/&gt;&lt;/svg&gt;
+      &lt;/span&gt;
+      &lt;span&gt;حسابي&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/nav&gt;
+
+  &lt;!-- Video Player Modal --&gt;
+  &lt;div id=&quot;playerModal&quot; class=&quot;modal-wrap hidden&quot;&gt;
+    &lt;div class=&quot;glass-card w-full max-w-lg overflow-hidden bg-[#060A18]/95&quot;&gt;
+      &lt;div class=&quot;flex items-center justify-between px-4 py-3 border-b border-white/10&quot;&gt;
+        &lt;div class=&quot;truncate&quot;&gt;
+          &lt;div id=&quot;plTitle&quot; class=&quot;text-sm font-extrabold truncate&quot;&gt;المحاضرة&lt;/div&gt;
+          &lt;div id=&quot;plSub&quot; class=&quot;text-[11px] text-slate-400&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;button onclick=&quot;closePlayer()&quot; class=&quot;glass-btn w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold&quot;&gt;✕&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;bg-black aspect-video relative&quot;&gt;
+        &lt;video id=&quot;lectureVideo&quot; class=&quot;w-full h-full&quot; controls playsinline controlsList=&quot;nodownload&quot;&gt;&lt;/video&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;p-4 flex flex-wrap items-center justify-between gap-2.5&quot;&gt;
+        &lt;button id=&quot;markCompleteBtn&quot; onclick=&quot;markCurrentLectureComplete()&quot; class=&quot;accent-btn rounded-xl px-4 py-2 text-xs&quot;&gt;
+          ✓ إكمال المحاضرة وفتح التالية
+        &lt;/button&gt;
+        &lt;button id=&quot;playerQuizBtn&quot; onclick=&quot;openQuizFromPlayer()&quot; class=&quot;glass-btn rounded-xl px-4 py-2 text-xs font-bold text-sky-200 hidden&quot;&gt;
+          🧠 اختبر معلوماتي
+        &lt;/button&gt;
+        &lt;button id=&quot;playerAiBtn&quot; type=&quot;button&quot; onclick=&quot;openAiModal(true)&quot; class=&quot;glass-btn rounded-xl px-4 py-2 text-xs font-bold text-violet-200 border-violet-300/35&quot;&gt;
+          ✨ اسأل Gemini
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Interactive True/False + Tap-the-Wrong-Word Quiz Modal --&gt;
+  &lt;div id=&quot;quizModal&quot; class=&quot;modal-wrap hidden&quot;&gt;
+    &lt;div class=&quot;glass-card w-full max-w-lg p-5 bg-[#060A18]/96 max-h-[88vh] overflow-y-auto space-y-4&quot;&gt;
+      &lt;div class=&quot;flex items-center justify-between&quot;&gt;
+        &lt;div&gt;
+          &lt;h3 id=&quot;qzTitle&quot; class=&quot;text-sm font-extrabold text-sky-100&quot;&gt;اختبر معلوماتك&lt;/h3&gt;
+          &lt;p id=&quot;qzProgress&quot; class=&quot;text-[11px] text-slate-400&quot;&gt;&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;button onclick=&quot;closeQuiz()&quot; class=&quot;glass-btn w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold&quot;&gt;✕&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;qzBody&quot; class=&quot;space-y-4&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Toast --&gt;
+  &lt;div id=&quot;toast&quot; class=&quot;fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-900/90 border border-sky-300/30 text-sky-100 shadow-2xl backdrop-blur-xl&quot;&gt;&lt;/div&gt;
+
+  &lt;!-- Optional Firebase Auth (paste your project config below to activate real Google Sign-In) --&gt;
+  &lt;script type=&quot;module&quot;&gt;
+    const FIREBASE_CONFIG = {
+      apiKey: &quot;AIzaSyByoMvajDHcpkCjadO5WOo9gonOEQrGc0E&quot;,
+      authDomain: &quot;solid-state-app.firebaseapp.com&quot;,
+      projectId: &quot;solid-state-app&quot;,
+      storageBucket: &quot;solid-state-app.firebasestorage.app&quot;,
+      messagingSenderId: &quot;279820583692&quot;,
+      appId: &quot;1:279820583692:android:430d67e3bd50ea73903f29&quot;
+    };
+
+    window._firebaseAuthState = { enabled: false, ready: false };
+
+    if (FIREBASE_CONFIG.apiKey &amp;&amp; FIREBASE_CONFIG.projectId) {
+      try {
+        const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }] = await Promise.all([
+          import(&quot;https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js&quot;),
+          import(&quot;https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js&quot;)
+        ]);
+        const app = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        window._firebaseAuthState.enabled = true;
+        window._firebaseSignIn = () =&gt; signInWithPopup(auth, provider);
+        window._firebaseSignOut = () =&gt; signOut(auth);
+        onAuthStateChanged(auth, (user) =&gt; {
+          if (user) {
+            window.applyUserProfile({ name: user.displayName || &quot;طالب&quot;, email: user.email || &quot;&quot;, photo: user.photoURL || &quot;&quot; });
+          } else {
+            window.applyUserProfile(null);
+          }
+        });
+      } catch (e) {
+        console.warn(&quot;Firebase load skipped:&quot;, e);
+      }
+    }
+    window._firebaseAuthState.ready = true;
+  &lt;/script&gt;
+
+  &lt;script&gt;
+    // === Configuration (set Cloudflare Worker URL here when deployed) ===
+    const WORKER_API_URL = localStorage.getItem(&#39;ss2_worker_url&#39;) || &#39;&#39;;
+
+    // === Default Seed Data (synced with Admin Panel via localStorage or Cloudflare KV) ===
+    const DEFAULT_DATA = {
+      examCountdown: {
+        title: &quot;الامتحانات النظرية — الفصل الثاني&quot;,
+        targetIso: new Date(Date.now() + 18 * 86400000 + 5 * 3600000).toISOString().slice(0, 16)
+      },
+      years: [
+        { id: &quot;y1&quot;, name: &quot;السنة الأولى&quot;, desc: &quot;الأساسيات والمقررات التمهيدية&quot; },
+        { id: &quot;y2&quot;, name: &quot;السنة الثانية&quot;, desc: &quot;المقررات التخصصية الأولى&quot; },
+        { id: &quot;y3&quot;, name: &quot;السنة الثالثة&quot;, desc: &quot;الفيزياء الحديثة والصلبة&quot; },
+        { id: &quot;y4&quot;, name: &quot;السنة الرابعة&quot;, desc: &quot;المشاريع والمقررات المتقدمة&quot; }
+      ],
+      subjects: [
+        { id: &quot;s_ss2&quot;, yearId: &quot;y3&quot;, name: &quot;فيزياء الجسم الصلب (2)&quot;, teacher: &quot;عبد الرحمن محمد&quot; },
+        { id: &quot;s_qm&quot;, yearId: &quot;y3&quot;, name: &quot;ميكانيك الكم (2)&quot;, teacher: &quot;قسم الفيزياء&quot; }
+      ],
+      lectures: [
+        {
+          id: &quot;l1&quot;, subjectId: &quot;s_ss2&quot;, order: 1,
+          title: &quot;المحاضرة الأولى — مقدمة نظرية الحزم&quot;,
+          duration: &quot;28 دقيقة&quot;,
+          driveUrl: &quot;&quot;,
+          locked: false,
+          quiz: [
+            {
+              statement: &quot;تتحرك الإلكترونات في الشبكة البلورية الدورية تحت تأثير جهد منتظم.&quot;,
+              isTrue: true,
+              wrongWord: &quot;&quot;,
+              correction: &quot;&quot;
+            },
+            {
+              statement: &quot;تسمى الطاقة الفاصلة بين حزمة التكافؤ وحزمة التوصيل بطاقة الفجوة الصوتية.&quot;,
+              isTrue: false,
+              wrongWord: &quot;الصوتية&quot;,
+              correction: &quot;الممنوعة&quot;
+            }
+          ]
+        },
+        {
+          id: &quot;l2&quot;, subjectId: &quot;s_ss2&quot;, order: 2,
+          title: &quot;المحاضرة الثانية — نموذج كرونيغ-بيني&quot;,
+          duration: &quot;34 دقيقة&quot;,
+          driveUrl: &quot;&quot;,
+          locked: false,
+          quiz: [
+            {
+              statement: &quot;يعتمد نموذج كرونيغ-بيني على جهد مربع دوري لتفسير حزم الطاقة.&quot;,
+              isTrue: true,
+              wrongWord: &quot;&quot;,
+              correction: &quot;&quot;
+            },
+            {
+              statement: &quot;في العوازل تكون فجوة الطاقة معدومة تماماً.&quot;,
+              isTrue: false,
+              wrongWord: &quot;معدومة&quot;,
+              correction: &quot;كبيرة&quot;
+            }
+          ]
+        },
+        {
+          id: &quot;l3&quot;, subjectId: &quot;s_ss2&quot;, order: 3,
+          title: &quot;المحاضرة الثالثة — الكتلة الفعالة للإلكترون&quot;,
+          duration: &quot;39 دقيقة&quot;,
+          driveUrl: &quot;&quot;,
+          locked: false,
+          quiz: [
+            {
+              statement: &quot;يمكن أن تكون الكتلة الفعالة للإلكترون سالبة بالقرب من قمة حزمة التكافؤ.&quot;,
+              isTrue: true,
+              wrongWord: &quot;&quot;,
+              correction: &quot;&quot;
+            }
+          ]
+        }
+      ]
+    };
+
+    let APP_DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let completedLectures = JSON.parse(localStorage.getItem(&#39;ss2_completed&#39;) || &#39;[]&#39;);
+    let quizScores = JSON.parse(localStorage.getItem(&#39;ss2_quiz_scores&#39;) || &#39;{}&#39;);
+    let selectedYearId = null;
+    let selectedSubjectId = null;
+    let currentLecture = null;
+    let activeQuiz = null;
+    let activeQuizIndex = 0;
+    let activeQuizScore = 0;
+    let cdTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById(&#39;toast&#39;);
+      t.textContent = msg;
+      t.classList.remove(&#39;hidden&#39;);
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() =&gt; t.classList.add(&#39;hidden&#39;), 2600);
+    }
+
+    async function loadAppData() {
+      // 1. Check localStorage synced from Admin preview
+      try {
+        const saved = localStorage.getItem(&#39;ss2_aurora_data&#39;);
+        if (saved) APP_DATA = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), JSON.parse(saved));
+      } catch (e) {}
+
+      // 2. Try live Cloudflare Worker if configured
+      if (WORKER_API_URL) {
+        try {
+          const res = await fetch(WORKER_API_URL.replace(/\/$/, &#39;&#39;) + &#39;/api/config&#39;);
+          if (res.ok) {
+            const remote = await res.json();
+            if (remote &amp;&amp; (remote.years || remote.lectures)) {
+              APP_DATA = Object.assign(APP_DATA, remote);
+              localStorage.setItem(&#39;ss2_aurora_data&#39;, JSON.stringify(APP_DATA));
+            }
+          }
+        } catch (e) {}
+      }
+      renderCountdown();
+      renderHome();
+      renderQuizzesTab();
+      updateStats();
+    }
+
+    // === Exam Countdown &amp; Alarm ===
+    function renderCountdown() {
+      const cfg = APP_DATA.examCountdown || DEFAULT_DATA.examCountdown;
+      document.getElementById(&#39;cdTitle&#39;).textContent = cfg.title || &#39;موعد الامتحان النظري القادم&#39;;
+      const targetMs = new Date(cfg.targetIso).getTime();
+
+      function tick() {
+        const diff = Math.max(0, targetMs - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById(&#39;cdDays&#39;).textContent = String(d).padStart(2, &#39;0&#39;);
+        document.getElementById(&#39;cdHours&#39;).textContent = String(h).padStart(2, &#39;0&#39;);
+        document.getElementById(&#39;cdMins&#39;).textContent = String(m).padStart(2, &#39;0&#39;);
+        document.getElementById(&#39;cdSecs&#39;).textContent = String(s).padStart(2, &#39;0&#39;);
+      }
+      clearInterval(cdTimer);
+      tick();
+      cdTimer = setInterval(tick, 1000);
+
+      renderSavedAlarms();
+    }
+
+    // === Multi-Alarm Named Reminders (Collapsed by Default) ===
+    let isAlarmsExpanded = false;
+
+    function getAlarms() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(&#39;ss2_exam_alarms&#39;) || &#39;[]&#39;);
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setAlarms(arr) {
+      localStorage.setItem(&#39;ss2_exam_alarms&#39;, JSON.stringify(arr));
+    }
+
+    function toggleAlarmComposer() {
+      playGlassSound(&#39;click&#39;);
+      const box = document.getElementById(&#39;alarmComposer&#39;);
+      const isHidden = box.classList.contains(&#39;hidden&#39;);
+      box.classList.toggle(&#39;hidden&#39;, !isHidden);
+      if (isHidden) {
+        setTimeout(() =&gt; document.getElementById(&#39;alarmNameInput&#39;)?.focus(), 80);
+      }
+    }
+
+    function onAlarmLeadChange() {
+      const val = document.getElementById(&#39;alarmLeadSelect&#39;).value;
+      document.getElementById(&#39;alarmCustomWrap&#39;).classList.toggle(&#39;hidden&#39;, val !== &#39;custom&#39;);
+    }
+
+    function saveNamedAlarm() {
+      const nameInput = document.getElementById(&#39;alarmNameInput&#39;);
+      const lead = document.getElementById(&#39;alarmLeadSelect&#39;).value;
+      const customVal = document.getElementById(&#39;alarmCustomTime&#39;).value;
+      const name = (nameInput.value || &#39;&#39;).trim() || &#39;تذكير الامتحان النظري&#39;;
+
+      const leadLabels = {
+        &#39;1d&#39;: &#39;قبل يوم من الامتحان&#39;,
+        &#39;3d&#39;: &#39;قبل 3 أيام من الامتحان&#39;,
+        &#39;1w&#39;: &#39;قبل أسبوع من الامتحان&#39;,
+        &#39;1h&#39;: &#39;قبل ساعة من الامتحان&#39;,
+        &#39;custom&#39;: &#39;وقت مخصص&#39;
+      };
+
+      const targetMs = new Date((APP_DATA.examCountdown || DEFAULT_DATA.examCountdown).targetIso).getTime();
+      let triggerIso = &#39;&#39;;
+      let whenLabel = leadLabels[lead] || &#39;تذكير&#39;;
+
+      if (lead === &#39;custom&#39;) {
+        if (!customVal) {
+          showToast(&#39;يرجى اختيار تاريخ ووقت المنبه المخصص&#39;);
+          return;
+        }
+        triggerIso = new Date(customVal).toISOString();
+        whenLabel = new Date(customVal).toLocaleString(&#39;ar-SY&#39;, { dateStyle: &#39;medium&#39;, timeStyle: &#39;short&#39; });
+      } else {
+        const offsets = { &#39;1d&#39;: 86400000, &#39;3d&#39;: 3 * 86400000, &#39;1w&#39;: 7 * 86400000, &#39;1h&#39;: 3600000 };
+        const t = Math.max(Date.now(), targetMs - (offsets[lead] || 86400000));
+        triggerIso = new Date(t).toISOString();
+      }
+
+      if (&#39;Notification&#39; in window &amp;&amp; Notification.permission === &#39;default&#39;) {
+        Notification.requestPermission().catch(() =&gt; {});
+      }
+
+      const alarms = getAlarms();
+      alarms.unshift({
+        id: &#39;al_&#39; + Date.now(),
+        name,
+        whenLabel,
+        triggerIso,
+        enabled: true
+      });
+      setAlarms(alarms);
+
+      nameInput.value = &#39;&#39;;
+      document.getElementById(&#39;alarmCustomTime&#39;).value = &#39;&#39;;
+      document.getElementById(&#39;alarmComposer&#39;).classList.add(&#39;hidden&#39;);
+      playGlassSound(&#39;alarm&#39;);
+      renderSavedAlarms();
+      showToast(&#39;تم حفظ المنبه: &#39; + name);
+    }
+
+    function toggleAlarmsList() {
+      playGlassSound(&#39;click&#39;);
+      isAlarmsExpanded = !isAlarmsExpanded;
+      document.getElementById(&#39;alarmsDrawer&#39;).classList.toggle(&#39;open&#39;, isAlarmsExpanded);
+      document.getElementById(&#39;alarmsArrow&#39;).classList.toggle(&#39;open&#39;, isAlarmsExpanded);
+    }
+
+    function toggleAlarmItem(id) {
+      playGlassSound(&#39;click&#39;);
+      const alarms = getAlarms().map(a =&gt; a.id === id ? { ...a, enabled: !a.enabled } : a);
+      setAlarms(alarms);
+      renderSavedAlarms();
+    }
+
+    function deleteAlarmItem(id) {
+      playGlassSound(&#39;click&#39;);
+      const alarms = getAlarms().filter(a =&gt; a.id !== id);
+      setAlarms(alarms);
+      renderSavedAlarms();
+      showToast(&#39;تم حذف المنبه&#39;);
+    }
+
+    function renderSavedAlarms() {
+      const alarms = getAlarms();
+      const badge = document.getElementById(&#39;alarmsCountBadge&#39;);
+      const list = document.getElementById(&#39;alarmsList&#39;);
+      if (badge) badge.textContent = String(alarms.length);
+      if (!list) return;
+
+      if (alarms.length === 0) {
+        list.innerHTML = `&lt;div class=&quot;text-[11px] text-slate-300/70 text-center py-2.5 rounded-xl bg-white/5 border border-white/10&quot;&gt;لا توجد منبهات محفوظة بعد — اضغط على «تعيين منبه» لإضافة منبه باسمك.&lt;/div&gt;`;
+        return;
+      }
+
+      list.innerHTML = alarms.map(a =&gt; `
+        &lt;div class=&quot;flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/5 border ${a.enabled ? &#39;border-sky-300/30&#39; : &#39;border-white/10 opacity-60&#39;}&quot;&gt;
+          &lt;div class=&quot;min-w-0&quot;&gt;
+            &lt;div class=&quot;text-xs font-extrabold text-sky-50 truncate&quot;&gt;${escapeHtmlSimple(a.name)}&lt;/div&gt;
+            &lt;div class=&quot;text-[10px] text-sky-200/75 mt-0.5 truncate&quot;&gt;${escapeHtmlSimple(a.whenLabel)}&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;flex items-center gap-1.5 shrink-0&quot;&gt;
+            &lt;button type=&quot;button&quot; onclick=&quot;toggleAlarmItem(&#39;${a.id}&#39;)&quot; class=&quot;glass-btn mag-icon rounded-full px-2.5 py-1 text-[10px] font-bold ${a.enabled ? &#39;text-emerald-300&#39; : &#39;text-slate-300&#39;}&quot;&gt;${a.enabled ? &#39;مفعّل&#39; : &#39;موقوف&#39;}&lt;/button&gt;
+            &lt;button type=&quot;button&quot; onclick=&quot;deleteAlarmItem(&#39;${a.id}&#39;)&quot; class=&quot;glass-btn mag-icon w-7 h-7 rounded-full flex items-center justify-center text-xs text-rose-300&quot; title=&quot;حذف&quot;&gt;✕&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      `).join(&#39;&#39;);
+    }
+
+    function escapeHtmlSimple(str) {
+      return String(str || &#39;&#39;).replace(/[&amp;&lt;&gt;&quot;&#39;]/g, m =&gt; ({ &#39;&amp;&#39;:&#39;&amp;amp;&#39;,&#39;&lt;&#39;:&#39;&amp;lt;&#39;,&#39;&gt;&#39;:&#39;&amp;gt;&#39;,&#39;&quot;&#39;:&#39;&amp;quot;&#39;,&quot;&#39;&quot;:&#39;&amp;#39;&#39; }[m]));
+    }
+
+    // === Navigation &amp; Tabs ===
+    function switchTab(name) {
+      playGlassSound(&#39;click&#39;);
+      const targetTab = (name === &#39;years&#39;) ? &#39;home&#39; : name;
+      [&#39;home&#39;, &#39;quizzes&#39;, &#39;notes&#39;, &#39;account&#39;].forEach(t =&gt; {
+        const el = document.getElementById(&#39;tab-&#39; + t);
+        if (el) el.classList.toggle(&#39;hidden&#39;, t !== targetTab);
+      });
+      document.querySelectorAll(&#39;.nav-tab&#39;).forEach(b =&gt; {
+        b.classList.toggle(&#39;active&#39;, b.dataset.tab === name);
+      });
+      if (name === &#39;years&#39;) {
+        selectedYearId = null;
+        selectedSubjectId = null;
+        renderHome();
+        setTimeout(() =&gt; document.getElementById(&#39;view-years&#39;)?.scrollIntoView({ behavior: &#39;smooth&#39;, block: &#39;start&#39; }), 60);
+      }
+      if (name === &#39;quizzes&#39;) renderQuizzesTab();
+      if (name === &#39;notes&#39;) renderStudentNotes();
+      if (name === &#39;account&#39;) updateStats();
+    }
+
+    // === Student Notes (LocalStorage) ===
+    function getStudentNotes() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(&#39;ss2_student_notes&#39;) || &#39;[]&#39;);
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function addStudentNote() {
+      const tEl = document.getElementById(&#39;noteTitleInput&#39;);
+      const bEl = document.getElementById(&#39;noteBodyInput&#39;);
+      const title = (tEl.value || &#39;&#39;).trim();
+      const body = (bEl.value || &#39;&#39;).trim();
+      if (!title &amp;&amp; !body) {
+        showToast(&#39;اكتب عنواناً أو محتوى للملاحظة أولاً&#39;);
+        return;
+      }
+      const notes = getStudentNotes();
+      notes.unshift({
+        id: &#39;n_&#39; + Date.now(),
+        title: title || &#39;ملاحظة دراسية&#39;,
+        body,
+        date: new Date().toLocaleDateString(&#39;ar-SY&#39;)
+      });
+      localStorage.setItem(&#39;ss2_student_notes&#39;, JSON.stringify(notes));
+      tEl.value = &#39;&#39;;
+      bEl.value = &#39;&#39;;
+      playGlassSound(&#39;alarm&#39;);
+      renderStudentNotes();
+      showToast(&#39;تم حفظ الملاحظة&#39;);
+    }
+
+    function deleteStudentNote(id) {
+      playGlassSound(&#39;click&#39;);
+      const notes = getStudentNotes().filter(n =&gt; n.id !== id);
+      localStorage.setItem(&#39;ss2_student_notes&#39;, JSON.stringify(notes));
+      renderStudentNotes();
+    }
+
+    function renderStudentNotes() {
+      const list = document.getElementById(&#39;notesList&#39;);
+      if (!list) return;
+      const notes = getStudentNotes();
+      if (!notes.length) {
+        list.innerHTML = `&lt;div class=&quot;glass-card p-6 text-center text-xs text-slate-300/75&quot;&gt;لا توجد ملاحظات محفوظة بعد.&lt;/div&gt;`;
+        return;
+      }
+      list.innerHTML = notes.map(n =&gt; `
+        &lt;div class=&quot;glass-card glass-card-hover p-4 space-y-1.5&quot;&gt;
+          &lt;div class=&quot;flex items-start justify-between gap-2&quot;&gt;
+            &lt;div class=&quot;text-sm font-extrabold text-sky-50&quot;&gt;${escapeHtmlSimple(n.title)}&lt;/div&gt;
+            &lt;button type=&quot;button&quot; onclick=&quot;deleteStudentNote(&#39;${n.id}&#39;)&quot; class=&quot;glass-btn mag-icon w-7 h-7 rounded-full flex items-center justify-center text-xs text-rose-300 shrink-0&quot; title=&quot;حذف&quot;&gt;✕&lt;/button&gt;
+          &lt;/div&gt;
+          ${n.body ? `&lt;p class=&quot;text-xs text-slate-200/85 leading-relaxed whitespace-pre-wrap&quot;&gt;${escapeHtmlSimple(n.body)}&lt;/p&gt;` : &#39;&#39;}
+          &lt;div class=&quot;text-[10px] text-sky-300/70 pt-1&quot;&gt;${escapeHtmlSimple(n.date)}&lt;/div&gt;
+        &lt;/div&gt;
+      `).join(&#39;&#39;);
+    }
+
+    function goBackHome() {
+      if (selectedSubjectId) {
+        selectedSubjectId = null;
+      } else if (selectedYearId) {
+        selectedYearId = null;
+      }
+      renderHome();
+    }
+
+    function openYear(id) {
+      selectedYearId = id;
+      selectedSubjectId = null;
+      renderHome();
+    }
+
+    function openSubject(id) {
+      selectedSubjectId = id;
+      renderHome();
+    }
+
+    function renderHome() {
+      const bc = document.getElementById(&#39;homeBreadcrumb&#39;);
+      const trail = document.getElementById(&#39;bcTrail&#39;);
+      const vYears = document.getElementById(&#39;view-years&#39;);
+      const vSubs = document.getElementById(&#39;view-subjects&#39;);
+      const vLecs = document.getElementById(&#39;view-lectures&#39;);
+
+      vYears.classList.add(&#39;hidden&#39;);
+      vSubs.classList.add(&#39;hidden&#39;);
+      vLecs.classList.add(&#39;hidden&#39;);
+
+      const cdCard = document.getElementById(&#39;countdownCard&#39;);
+      const bnCard = document.getElementById(&#39;homeBannerCard&#39;);
+
+      if (!selectedYearId) {
+        if (cdCard) cdCard.classList.remove(&#39;hidden&#39;);
+        if (bnCard) bnCard.classList.remove(&#39;hidden&#39;);
+        renderHomeBanner();
+        bc.classList.add(&#39;hidden&#39;);
+        vYears.classList.remove(&#39;hidden&#39;);
+        const grid = document.getElementById(&#39;yearsGrid&#39;);
+        grid.innerHTML = (APP_DATA.years || []).map(y =&gt; {
+          const count = (APP_DATA.subjects || []).filter(s =&gt; s.yearId === y.id).length;
+          return `
+            &lt;button onclick=&quot;openYear(&#39;${y.id}&#39;)&quot; class=&quot;glass-card glass-card-hover p-4 text-right active:scale-[0.97]&quot;&gt;
+              &lt;div class=&quot;w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400/25 to-violet-400/25 border border-sky-200/30 flex items-center justify-center text-xl mb-3 shadow-lg mag-icon&quot;&gt;🎓&lt;/div&gt;
+              &lt;div class=&quot;text-sm font-extrabold text-sky-50&quot;&gt;${y.name}&lt;/div&gt;
+              &lt;div class=&quot;text-[11px] text-slate-300/70 mt-0.5 line-clamp-1&quot;&gt;${y.desc || &#39;&#39;}&lt;/div&gt;
+              &lt;div class=&quot;text-[11px] text-sky-300 font-bold mt-2&quot;&gt;${count} مادة&lt;/div&gt;
+            &lt;/button&gt;
+          `;
+        }).join(&#39;&#39;);
+        return;
+      }
+
+      // Inside a Year / Subject / Lectures: hide Countdown &amp; Banner completely
+      if (cdCard) cdCard.classList.add(&#39;hidden&#39;);
+      if (bnCard) bnCard.classList.add(&#39;hidden&#39;);
+
+      const yearObj = (APP_DATA.years || []).find(y =&gt; y.id === selectedYearId);
+      bc.classList.remove(&#39;hidden&#39;);
+
+      if (!selectedSubjectId) {
+        trail.textContent = yearObj ? yearObj.name : &#39;&#39;;
+        vSubs.classList.remove(&#39;hidden&#39;);
+        const subs = (APP_DATA.subjects || []).filter(s =&gt; s.yearId === selectedYearId);
+        const list = document.getElementById(&#39;subjectsList&#39;);
+        if (!subs.length) {
+          list.innerHTML = `&lt;div class=&quot;glass-card p-6 text-center text-xs text-slate-400&quot;&gt;لا توجد مواد مضافة في هذه السنة بعد. أضفها من لوحة المدير.&lt;/div&gt;`;
+          return;
+        }
+        list.innerHTML = subs.map(s =&gt; {
+          const lecCount = (APP_DATA.lectures || []).filter(l =&gt; l.subjectId === s.id).length;
+          const doneCount = (APP_DATA.lectures || []).filter(l =&gt; l.subjectId === s.id &amp;&amp; completedLectures.includes(l.id)).length;
+          return `
+            &lt;button onclick=&quot;openSubject(&#39;${s.id}&#39;)&quot; class=&quot;glass-card w-full p-4 flex items-center justify-between gap-3 text-right hover:border-sky-300/40 transition active:scale-[0.98]&quot;&gt;
+              &lt;div class=&quot;flex items-center gap-3 min-w-0&quot;&gt;
+                &lt;div class=&quot;w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-300/25 flex items-center justify-center text-lg shrink-0&quot;&gt;📘&lt;/div&gt;
+                &lt;div class=&quot;min-w-0&quot;&gt;
+                  &lt;div class=&quot;text-sm font-extrabold truncate&quot;&gt;${s.name}&lt;/div&gt;
+                  &lt;div class=&quot;text-[11px] text-slate-300/75 mt-0.5&quot;&gt;${s.teacher || &#39;&#39;} • ${doneCount}/${lecCount} مكتملة&lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+              &lt;span class=&quot;text-sky-300 text-lg shrink-0&quot;&gt;❮&lt;/span&gt;
+            &lt;/button&gt;
+          `;
+        }).join(&#39;&#39;);
+        return;
+      }
+
+      const subObj = (APP_DATA.subjects || []).find(s =&gt; s.id === selectedSubjectId);
+      trail.textContent = `${yearObj ? yearObj.name : &#39;&#39;} › ${subObj ? subObj.name : &#39;&#39;}`;
+      vLecs.classList.remove(&#39;hidden&#39;);
+
+      const lecs = (APP_DATA.lectures || [])
+        .filter(l =&gt; l.subjectId === selectedSubjectId)
+        .sort((a, b) =&gt; (a.order || 0) - (b.order || 0));
+      const list = document.getElementById(&#39;lecturesList&#39;);
+      if (!lecs.length) {
+        list.innerHTML = `&lt;div class=&quot;glass-card p-6 text-center text-xs text-slate-400&quot;&gt;لا توجد محاضرات في هذه المادة بعد.&lt;/div&gt;`;
+        return;
+      }
+
+      list.innerHTML = lecs.map((l, idx) =&gt; {
+        const isDone = completedLectures.includes(l.id);
+        const prevDone = idx === 0 || completedLectures.includes(lecs[idx - 1].id);
+        const isLockedByAdmin = !!l.locked;
+        const isSeqLocked = !isLockedByAdmin &amp;&amp; !prevDone;
+        const locked = isLockedByAdmin || isSeqLocked;
+        const hasQuiz = Array.isArray(l.quiz) &amp;&amp; l.quiz.length &gt; 0;
+        const qScore = quizScores[l.id];
+
+        return `
+          &lt;div class=&quot;glass-card p-4 space-y-3 ${locked ? &#39;opacity-65&#39; : &#39;&#39;}&quot;&gt;
+            &lt;div class=&quot;flex items-start justify-between gap-3&quot;&gt;
+              &lt;div class=&quot;min-w-0&quot;&gt;
+                &lt;div class=&quot;flex items-center gap-2 mb-1&quot;&gt;
+                  &lt;span class=&quot;text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isDone ? &#39;bg-emerald-500/20 text-emerald-300 border border-emerald-400/30&#39; : locked ? &#39;bg-slate-500/20 text-slate-300 border border-slate-400/20&#39; : &#39;bg-sky-500/20 text-sky-200 border border-sky-400/30&#39;}&quot;&gt;
+                    ${isDone ? &#39;✓ مكتملة&#39; : isLockedByAdmin ? &#39;🔒 مقفلة من الإدارة&#39; : isSeqLocked ? &#39;🔒 أكمل السابقة أولاً&#39; : &#39;▶ متاحة&#39;}
+                  &lt;/span&gt;
+                  &lt;span class=&quot;text-[11px] text-slate-400&quot;&gt;${l.duration || &#39;&#39;}&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;h3 class=&quot;text-sm font-extrabold leading-snug&quot;&gt;${l.title}&lt;/h3&gt;
+              &lt;/div&gt;
+              &lt;button onclick=&quot;${locked ? `showToast(&#39;${isLockedByAdmin ? &#39;هذه المحاضرة مقفلة من قِبل الإدارة&#39; : &#39;أكمل المحاضرة السابقة لفتح هذه المحاضرة&#39;}&#39;)` : `openLecture(&#39;${l.id}&#39;)`}&quot;
+                class=&quot;${locked ? &#39;glass-btn text-slate-300&#39; : &#39;accent-btn&#39;} rounded-2xl px-4 py-2 text-xs shrink-0&quot;&gt;
+                ${locked ? &#39;🔒 مقفلة&#39; : &#39;تشغيل&#39;}
+              &lt;/button&gt;
+            &lt;/div&gt;
+            ${hasQuiz &amp;&amp; !locked ? `
+              &lt;div class=&quot;flex items-center justify-between pt-2 border-t border-white/10&quot;&gt;
+                &lt;span class=&quot;text-[11px] text-slate-300/75&quot;&gt;${qScore !== undefined ? `أعلى نتيجة: ${qScore}%` : `${l.quiz.length} أسئلة متاحة`}&lt;/span&gt;
+                &lt;button onclick=&quot;openQuiz(&#39;${l.id}&#39;)&quot; class=&quot;glass-btn rounded-xl px-3.5 py-1.5 text-xs font-bold text-sky-200&quot;&gt;
+                  🧠 اختبر معلوماتي
+                &lt;/button&gt;
+              &lt;/div&gt;
+            ` : &#39;&#39;}
+          &lt;/div&gt;
+        `;
+      }).join(&#39;&#39;);
+    }
+
+    // === Video Player ===
+    function resolveStreamUrl(driveUrl) {
+      if (!driveUrl) return &#39;&#39;;
+      if (WORKER_API_URL &amp;&amp; driveUrl.includes(&#39;drive.google.com&#39;)) {
+        const m = driveUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || driveUrl.match(/[?&amp;]id=([a-zA-Z0-9_-]+)/);
+        if (m) return WORKER_API_URL.replace(/\/$/, &#39;&#39;) + &#39;/stream/&#39; + m[1];
+      }
+      return driveUrl;
+    }
+
+    function openLecture(id) {
+      const l = (APP_DATA.lectures || []).find(x =&gt; x.id === id);
+      if (!l) return;
+      currentLecture = l;
+      document.getElementById(&#39;plTitle&#39;).textContent = l.title;
+      document.getElementById(&#39;plSub&#39;).textContent = l.duration || &#39;&#39;;
+      const vid = document.getElementById(&#39;lectureVideo&#39;);
+      const url = resolveStreamUrl(l.driveUrl);
+      if (url) {
+        vid.src = url;
+        vid.play().catch(() =&gt; {});
+      } else {
+        vid.removeAttribute(&#39;src&#39;);
+        showToast(&#39;وضع المعاينة: أضف رابط الفيديو من لوحة المدير&#39;);
+      }
+      const qBtn = document.getElementById(&#39;playerQuizBtn&#39;);
+      if (Array.isArray(l.quiz) &amp;&amp; l.quiz.length &gt; 0) qBtn.classList.remove(&#39;hidden&#39;);
+      else qBtn.classList.add(&#39;hidden&#39;);
+
+      vid.onended = () =&gt; markCurrentLectureComplete();
+      document.getElementById(&#39;playerModal&#39;).classList.remove(&#39;hidden&#39;);
+    }
+
+    function closePlayer() {
+      const vid = document.getElementById(&#39;lectureVideo&#39;);
+      try { vid.pause(); } catch (e) {}
+      document.getElementById(&#39;playerModal&#39;).classList.add(&#39;hidden&#39;);
+    }
+
+    function markCurrentLectureComplete() {
+      if (!currentLecture) return;
+      if (!completedLectures.includes(currentLecture.id)) {
+        completedLectures.push(currentLecture.id);
+        localStorage.setItem(&#39;ss2_completed&#39;, JSON.stringify(completedLectures));
+        showToast(&#39;أحسنت! تم إكمال المحاضرة وفتح المحاضرة التالية 🎉&#39;);
+      } else {
+        showToast(&#39;المحاضرة مكتملة بالفعل&#39;);
+      }
+      renderHome();
+      updateStats();
+    }
+
+    function openQuizFromPlayer() {
+      if (!currentLecture) return;
+      closePlayer();
+      openQuiz(currentLecture.id);
+    }
+
+    // === Quizzes Tab ===
+    function renderQuizzesTab() {
+      const list = document.getElementById(&#39;quizzesList&#39;);
+      const withQuiz = (APP_DATA.lectures || []).filter(l =&gt; Array.isArray(l.quiz) &amp;&amp; l.quiz.length &gt; 0);
+      if (!withQuiz.length) {
+        list.innerHTML = `&lt;div class=&quot;glass-card p-6 text-center text-xs text-slate-400&quot;&gt;لا توجد اختبارات مضافة بعد.&lt;/div&gt;`;
+        return;
+      }
+      list.innerHTML = withQuiz.map(l =&gt; {
+        const sub = (APP_DATA.subjects || []).find(s =&gt; s.id === l.subjectId);
+        const sc = quizScores[l.id];
+        return `
+          &lt;div class=&quot;glass-card p-4 flex items-center justify-between gap-3&quot;&gt;
+            &lt;div class=&quot;min-w-0&quot;&gt;
+              &lt;div class=&quot;text-[11px] text-sky-300 font-bold&quot;&gt;${sub ? sub.name : &#39;مادة&#39;}&lt;/div&gt;
+              &lt;div class=&quot;text-sm font-extrabold truncate mt-0.5&quot;&gt;${l.title}&lt;/div&gt;
+              &lt;div class=&quot;text-[11px] text-slate-400 mt-0.5&quot;&gt;${l.quiz.length} أسئلة ${sc !== undefined ? `• النتيجة: ${sc}%` : &#39;&#39;}&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;button onclick=&quot;openQuiz(&#39;${l.id}&#39;)&quot; class=&quot;accent-btn rounded-xl px-4 py-2 text-xs shrink-0&quot;&gt;ابدأ&lt;/button&gt;
+          &lt;/div&gt;
+        `;
+      }).join(&#39;&#39;);
+    }
+
+    // === True/False + Tap-the-Wrong-Word Quiz Engine ===
+    function openQuiz(lecId) {
+      const l = (APP_DATA.lectures || []).find(x =&gt; x.id === lecId);
+      if (!l || !Array.isArray(l.quiz) || !l.quiz.length) return;
+      currentLecture = l;
+      activeQuiz = l.quiz;
+      activeQuizIndex = 0;
+      activeQuizScore = 0;
+      document.getElementById(&#39;qzTitle&#39;).textContent = &#39;اختبر معلوماتك: &#39; + l.title;
+      document.getElementById(&#39;quizModal&#39;).classList.remove(&#39;hidden&#39;);
+      renderQuizStep();
+    }
+
+    function closeQuiz() {
+      document.getElementById(&#39;quizModal&#39;).classList.add(&#39;hidden&#39;);
+    }
+
+    function renderQuizStep() {
+      const body = document.getElementById(&#39;qzBody&#39;);
+      const prog = document.getElementById(&#39;qzProgress&#39;);
+      if (activeQuizIndex &gt;= activeQuiz.length) {
+        const pct = Math.round((activeQuizScore / activeQuiz.length) * 100);
+        quizScores[currentLecture.id] = Math.max(quizScores[currentLecture.id] || 0, pct);
+        localStorage.setItem(&#39;ss2_quiz_scores&#39;, JSON.stringify(quizScores));
+        updateStats();
+        prog.textContent = &#39;اكتمل الاختبار&#39;;
+        body.innerHTML = `
+          &lt;div class=&quot;text-center py-6 space-y-3&quot;&gt;
+            &lt;div class=&quot;text-4xl font-black text-emerald-300&quot;&gt;${pct}%&lt;/div&gt;
+            &lt;div class=&quot;text-sm font-extrabold&quot;&gt;أجبت بشكل صحيح على ${activeQuizScore} من ${activeQuiz.length}&lt;/div&gt;
+            &lt;button onclick=&quot;closeQuiz(); renderHome(); renderQuizzesTab();&quot; class=&quot;accent-btn rounded-2xl px-6 py-2.5 text-sm&quot;&gt;حسناً&lt;/button&gt;
+          &lt;/div&gt;
+        `;
+        return;
+      }
+
+      const q = activeQuiz[activeQuizIndex];
+      prog.textContent = `السؤال ${activeQuizIndex + 1} من ${activeQuiz.length}`;
+      body.innerHTML = `
+        &lt;div class=&quot;p-4 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold leading-relaxed&quot;&gt;${q.statement}&lt;/div&gt;
+        &lt;div id=&quot;qzActions&quot; class=&quot;grid grid-cols-2 gap-3&quot;&gt;
+          &lt;button onclick=&quot;answerTF(true)&quot; class=&quot;glass-btn rounded-2xl py-3 text-sm font-extrabold text-emerald-200&quot;&gt;✓ صح&lt;/button&gt;
+          &lt;button onclick=&quot;answerTF(false)&quot; class=&quot;glass-btn rounded-2xl py-3 text-sm font-extrabold text-rose-200&quot;&gt;✕ خطأ&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;qzFeedback&quot; class=&quot;space-y-3 hidden&quot;&gt;&lt;/div&gt;
+      `;
+    }
+
+    function answerTF(val) {
+      const q = activeQuiz[activeQuizIndex];
+      const acts = document.getElementById(&#39;qzActions&#39;);
+      const fb = document.getElementById(&#39;qzFeedback&#39;);
+      acts.classList.add(&#39;hidden&#39;);
+      fb.classList.remove(&#39;hidden&#39;);
+
+      if (q.isTrue &amp;&amp; val === true) {
+        activeQuizScore++;
+        fb.innerHTML = `
+          &lt;div class=&quot;text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 rounded-2xl p-3&quot;&gt;✓ إجابة صحيحة! العبارة دقيقة.&lt;/div&gt;
+          &lt;button onclick=&quot;nextQuizQ()&quot; class=&quot;w-full accent-btn rounded-2xl py-2.5 text-sm&quot;&gt;السؤال التالي&lt;/button&gt;
+        `;
+      } else if (!q.isTrue &amp;&amp; val === false &amp;&amp; q.wrongWord) {
+        const words = q.statement.split(/\s+/);
+        fb.innerHTML = `
+          &lt;div class=&quot;text-xs font-bold text-sky-200&quot;&gt;أحسنت! انقر الآن على &lt;span class=&quot;text-rose-300&quot;&gt;الكلمة الخاطئة&lt;/span&gt; لتصحيحها:&lt;/div&gt;
+          &lt;div id=&quot;wordBox&quot; class=&quot;p-3 rounded-2xl bg-white/5 border border-white/10 leading-loose text-sm&quot;&gt;
+            ${words.map(w =&gt; `&lt;span class=&quot;word-token&quot; onclick=&quot;pickWrongWord(this)&quot;&gt;${w}&lt;/span&gt;`).join(&#39; &#39;)}
+          &lt;/div&gt;
+          &lt;div id=&quot;wordResult&quot;&gt;&lt;/div&gt;
+        `;
+      } else {
+        fb.innerHTML = `
+          &lt;div class=&quot;text-xs font-bold text-rose-200 bg-rose-500/15 border border-rose-400/30 rounded-2xl p-3&quot;&gt;
+            إجابة غير دقيقة. ${!q.isTrue &amp;&amp; q.wrongWord ? `الكلمة الخاطئة هي «${q.wrongWord}» والتصحيح: «${q.correction || &#39;&#39;}»` : &#39;العبارة صحيحة.&#39;}
+          &lt;/div&gt;
+          &lt;button onclick=&quot;nextQuizQ()&quot; class=&quot;w-full accent-btn rounded-2xl py-2.5 text-sm&quot;&gt;السؤال التالي&lt;/button&gt;
+        `;
+      }
+    }
+
+    function pickWrongWord(el) {
+      const q = activeQuiz[activeQuizIndex];
+      const clean = s =&gt; s.replace(/[.,،؛:!?()«»&quot;&#39;]/g, &#39;&#39;).trim();
+      const target = clean(q.wrongWord);
+      const picked = clean(el.textContent);
+      document.querySelectorAll(&#39;#wordBox .word-token&#39;).forEach(tok =&gt; { tok.style.pointerEvents = &#39;none&#39;; });
+
+      const res = document.getElementById(&#39;wordResult&#39;);
+      if (picked === target || picked.includes(target) || target.includes(picked)) {
+        el.classList.add(&#39;correct-target&#39;);
+        activeQuizScore++;
+        res.innerHTML = `
+          &lt;div class=&quot;text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 rounded-2xl p-3 mb-3&quot;&gt;✓ ممتاز! التصحيح الصحيح: «${q.correction || &#39;&#39;}»&lt;/div&gt;
+          &lt;button onclick=&quot;nextQuizQ()&quot; class=&quot;w-full accent-btn rounded-2xl py-2.5 text-sm&quot;&gt;السؤال التالي&lt;/button&gt;
+        `;
+      } else {
+        el.classList.add(&#39;selected-wrong&#39;);
+        res.innerHTML = `
+          &lt;div class=&quot;text-xs font-bold text-rose-200 bg-rose-500/15 border border-rose-400/30 rounded-2xl p-3 mb-3&quot;&gt;ليست هذه. الكلمة الخاطئة هي «${q.wrongWord}» والتصحيح: «${q.correction || &#39;&#39;}»&lt;/div&gt;
+          &lt;button onclick=&quot;nextQuizQ()&quot; class=&quot;w-full accent-btn rounded-2xl py-2.5 text-sm&quot;&gt;السؤال التالي&lt;/button&gt;
+        `;
+      }
+    }
+
+    function nextQuizQ() {
+      activeQuizIndex++;
+      renderQuizStep();
+    }
+
+    // === Account &amp; Firebase Google Sign-In ===
+    window.applyUserProfile = function (user) {
+      const lbl = document.getElementById(&#39;hdrUserLabel&#39;);
+      const dot = document.getElementById(&#39;hdrUserDot&#39;);
+      const nameEl = document.getElementById(&#39;accName&#39;);
+      const emailEl = document.getElementById(&#39;accEmail&#39;);
+      const av = document.getElementById(&#39;accAvatarWrap&#39;);
+      const inBtn = document.getElementById(&#39;googleSignInBtn&#39;);
+      const outBtn = document.getElementById(&#39;signOutBtn&#39;);
+
+      if (user) {
+        localStorage.setItem(&#39;ss2_user&#39;, JSON.stringify(user));
+        lbl.textContent = user.name.split(&#39; &#39;)[0];
+        dot.className = &#39;w-2 h-2 rounded-full bg-emerald-400&#39;;
+        nameEl.textContent = user.name;
+        emailEl.textContent = user.email;
+        av.innerHTML = user.photo ? `&lt;img src=&quot;${user.photo}&quot; class=&quot;w-full h-full object-cover&quot; /&gt;` : user.name.slice(0, 1);
+        inBtn.classList.add(&#39;hidden&#39;);
+        outBtn.classList.remove(&#39;hidden&#39;);
+      } else {
+        localStorage.removeItem(&#39;ss2_user&#39;);
+        lbl.textContent = &#39;تسجيل الدخول&#39;;
+        dot.className = &#39;w-2 h-2 rounded-full bg-slate-400&#39;;
+        nameEl.textContent = &#39;طالب ضيف&#39;;
+        emailEl.textContent = &#39;سجّل دخولك عبر Google لحفظ تقدمك ونتائج اختباراتك&#39;;
+        av.innerHTML = &#39;👤&#39;;
+        inBtn.classList.remove(&#39;hidden&#39;);
+        outBtn.classList.add(&#39;hidden&#39;);
+      }
+    };
+
+    async function handleGoogleSignIn() {
+      const notice = document.getElementById(&#39;authNotice&#39;);
+      if (window._firebaseSignIn) {
+        try {
+          await window._firebaseSignIn();
+          showToast(&#39;تم تسجيل الدخول عبر Google بنجاح&#39;);
+        } catch (e) {
+          notice.textContent = &#39;تعذر إتمام تسجيل الدخول: &#39; + (e.message || &#39;&#39;);
+        }
+      } else {
+        // Local preview profile fallback when Firebase keys are not yet pasted
+        window.applyUserProfile({ name: &#39;طالب فيزياء (تجريبي)&#39;, email: &#39;student@aurora.app&#39;, photo: &#39;&#39; });
+        notice.textContent = &#39;تم تفعيل حساب تجريبي. لتفعيل Google Sign-In الفعلي أضف مفاتيح Firebase في كود التطبيق.&#39;;
+        showToast(&#39;تم تسجيل الدخول (وضع المعاينة)&#39;);
+      }
+    }
+
+    async function handleSignOut() {
+      if (window._firebaseSignOut) await window._firebaseSignOut().catch(() =&gt; {});
+      window.applyUserProfile(null);
+      showToast(&#39;تم تسجيل الخروج&#39;);
+    }
+
+    function updateStats() {
+      document.getElementById(&#39;statWatched&#39;).textContent = completedLectures.length;
+      document.getElementById(&#39;statQuizzes&#39;).textContent = Object.keys(quizScores).length;
+    }
+
+    // === Startup Splash Intro Controller ===
+    (function initSplashIntro() {
+      const overlay = document.getElementById(&#39;splashIntro&#39;);
+      const vid = document.getElementById(&#39;introVideo&#39;);
+      if (!overlay || !vid) return;
+      let closed = false;
+      window.closeSplashIntro = function () {
+        if (closed) return;
+        closed = true;
+        try { vid.pause(); } catch (e) {}
+        overlay.classList.add(&#39;splash-hide&#39;);
+        setTimeout(() =&gt; { overlay.style.display = &#39;none&#39;; }, 680);
+      };
+      window.toggleIntroSound = function () {
+        const btn = document.getElementById(&#39;splashSoundBtn&#39;);
+        vid.muted = !vid.muted;
+        if (vid.muted) { if (btn) btn.textContent = &#39;🔇 تشغيل الصوت&#39;; }
+        else { vid.volume = 1.0; vid.play().catch(() =&gt; {}); if (btn) btn.textContent = &#39;🔊 كتم الصوت&#39;; }
+      };
+      vid.addEventListener(&#39;ended&#39;, () =&gt; window.closeSplashIntro(), { once: true });
+      vid.addEventListener(&#39;error&#39;, () =&gt; setTimeout(() =&gt; window.closeSplashIntro(), 350), { once: true });
+      const p = vid.play();
+      if (p &amp;&amp; typeof p.catch === &#39;function&#39;) p.catch(() =&gt; {});
+      setTimeout(() =&gt; window.closeSplashIntro(), 10500);
+    })();
+
+    // Boot
+    try {
+      const u = JSON.parse(localStorage.getItem(&#39;ss2_user&#39;) || &#39;null&#39;);
+      if (u) window.applyUserProfile(u);
+    } catch (e) {}
+    loadAppData();
+  
+    // === Crystal Glass UI Sound Effects (Web Audio API) ===
+    let uiSoundEnabled = localStorage.getItem(&#39;ss2_ui_sound&#39;) !== &#39;0&#39;;
+    let audioCtx = null;
+    let lastSoundTime = 0;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx &amp;&amp; audioCtx.state === &#39;suspended&#39;) {
+        audioCtx.resume().catch(() =&gt; {});
+      }
+      return audioCtx;
+    }
+
+    function updateUiSoundBtn() {
+      const btn = document.getElementById(&#39;uiSoundBtn&#39;);
+      if (!btn) return;
+      btn.textContent = uiSoundEnabled ? &#39;🔊&#39; : &#39;🔇&#39;;
+      btn.style.opacity = uiSoundEnabled ? &#39;1&#39; : &#39;0.6&#39;;
+    }
+
+    function toggleUiSound() {
+      uiSoundEnabled = !uiSoundEnabled;
+      localStorage.setItem(&#39;ss2_ui_sound&#39;, uiSoundEnabled ? &#39;1&#39; : &#39;0&#39;);
+      updateUiSoundBtn();
+      if (uiSoundEnabled) playGlassSound(&#39;alarm&#39;);
+    }
+
+    let glassReverbNode = null;
+    let hoverNoteIdx = 0;
+    const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+
+    function getGlassReverb(ctx) {
+      if (glassReverbNode) return glassReverbNode;
+      const dur = 0.48;
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch &lt; 2; ch++) {
+        const data = buf.getChannelData(ch);
+        for (let i = 0; i &lt; len; i++) {
+          const env = Math.pow(1 - i / len, 3.2);
+          data[i] = (Math.random() * 2 - 1) * env * 0.28;
+        }
+      }
+      const conv = ctx.createConvolver();
+      conv.buffer = buf;
+      const outGain = ctx.createGain();
+      outGain.gain.value = 0.36;
+      conv.connect(outGain);
+      outGain.connect(ctx.destination);
+      glassReverbNode = conv;
+      return conv;
+    }
+
+    function playGlassSound(type = &#39;hover&#39;) {
+      if (!uiSoundEnabled) return;
+      const nowMs = performance.now();
+      if (type === &#39;hover&#39; || type === &#39;dock&#39;) {
+        if (nowMs - lastSoundTime &lt; 95) return;
+      }
+      lastSoundTime = nowMs;
+      const ctx = ensureAudioCtx();
+      if (!ctx || ctx.state !== &#39;running&#39;) return;
+
+      const t = ctx.currentTime;
+      const reverb = getGlassReverb(ctx);
+
+      const softDrop = (freq, start, dur, vol, glideTo) =&gt; {
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = &#39;sine&#39;;
+        over.type = &#39;sine&#39;;
+        osc.frequency.setValueAtTime(freq, start);
+        over.frequency.setValueAtTime(freq * 2.005, start);
+        if (glideTo) {
+          osc.frequency.exponentialRampToValueAtTime(glideTo, start + dur);
+          over.frequency.exponentialRampToValueAtTime(glideTo * 2.005, start + dur);
+        }
+        lp.type = &#39;lowpass&#39;;
+        lp.frequency.setValueAtTime(2400, start);
+        lp.Q.value = 1.2;
+
+        const gOver = ctx.createGain();
+        gOver.gain.value = 0.16;
+
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(vol, start + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+        osc.connect(lp);
+        over.connect(gOver);
+        gOver.connect(lp);
+        lp.connect(g);
+        g.connect(ctx.destination);
+        g.connect(reverb);
+
+        osc.start(start);
+        over.start(start);
+        osc.stop(start + dur + 0.03);
+        over.stop(start + dur + 0.03);
+      };
+
+      const softBrush = (start, vol) =&gt; {
+        const len = Math.floor(ctx.sampleRate * 0.035);
+        const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = nb.getChannelData(0);
+        for (let i = 0; i &lt; len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = nb;
+        const bp = ctx.createBiquadFilter();
+        bp.type = &#39;bandpass&#39;;
+        bp.frequency.value = 1900;
+        bp.Q.value = 2.0;
+        const g = ctx.createGain();
+        g.gain.value = vol;
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(reverb);
+        src.start(start);
+      };
+
+      if (type === &#39;hover&#39;) {
+        const f = PENTATONIC[hoverNoteIdx % PENTATONIC.length];
+        hoverNoteIdx++;
+        softDrop(f, t, 0.18, 0.022, f * 1.04);
+      } else if (type === &#39;dock&#39;) {
+        const f = PENTATONIC[(hoverNoteIdx + 2) % PENTATONIC.length];
+        hoverNoteIdx++;
+        softBrush(t, 0.028);
+        softDrop(f, t, 0.24, 0.034, f * 1.06);
+      } else if (type === &#39;click&#39;) {
+        softBrush(t, 0.04);
+        softDrop(523.25, t, 0.16, 0.042, 659.25);
+        softDrop(783.99, t + 0.035, 0.24, 0.030, 880.00);
+      } else if (type === &#39;alarm&#39;) {
+        softDrop(523.25, t, 0.34, 0.042);
+        softDrop(659.25, t + 0.08, 0.36, 0.038);
+        softDrop(783.99, t + 0.16, 0.42, 0.036);
+        softDrop(1046.50, t + 0.25, 0.55, 0.030);
+      }
+    }
+
+    // Unlock audio smoothly on first user interaction
+    [&#39;pointerdown&#39;, &#39;touchstart&#39;, &#39;keydown&#39;].forEach(evt =&gt; {
+      window.addEventListener(evt, () =&gt; ensureAudioCtx(), { once: true, passive: true });
+    });
+
+    // === Magnetic Proximity Magnification for Dock &amp; Glass Icons ===
+    function initProximityFX() {
+      updateUiSoundBtn();
+      const dock = document.getElementById(&#39;navDock&#39;);
+      let activeDockIdx = -1;
+      const lastHot = new WeakMap();
+
+      if (dock) {
+        const tabs = () =&gt; Array.from(dock.querySelectorAll(&#39;.nav-tab&#39;));
+        const applyDockProximity = (clientX, clientY, isTouch) =&gt; {
+          const items = tabs();
+          let closestIdx = -1;
+          let bestDist = Infinity;
+          items.forEach((tab, idx) =&gt; {
+            const icon = tab.querySelector(&#39;.dock-icon&#39;);
+            if (!icon) return;
+            const rect = tab.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dx = clientX - cx;
+            const dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            const radius = isTouch ? 120 : 145;
+            if (dist &lt; radius) {
+              const p = 1 - dist / radius;
+              const scale = 1 + 0.36 * (p * p);
+              const lift = -8 * p;
+              icon.style.transform = `translateY(${lift.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+              tab.classList.add(&#39;dock-near&#39;);
+              if (dist &lt; bestDist &amp;&amp; dist &lt; (isTouch ? 68 : 72)) {
+                bestDist = dist;
+                closestIdx = idx;
+              }
+            } else {
+              icon.style.transform = &#39;&#39;;
+              tab.classList.remove(&#39;dock-near&#39;);
+            }
+          });
+          if (closestIdx !== -1 &amp;&amp; closestIdx !== activeDockIdx) {
+            activeDockIdx = closestIdx;
+            playGlassSound(&#39;dock&#39;);
+          } else if (closestIdx === -1) {
+            activeDockIdx = -1;
+          }
+        };
+
+        const resetDock = () =&gt; {
+          activeDockIdx = -1;
+          tabs().forEach(tab =&gt; {
+            const icon = tab.querySelector(&#39;.dock-icon&#39;);
+            if (icon) icon.style.transform = &#39;&#39;;
+            tab.classList.remove(&#39;dock-near&#39;);
+          });
+        };
+
+        dock.addEventListener(&#39;pointermove&#39;, e =&gt; {
+          if (e.pointerType === &#39;mouse&#39; || e.pointerType === &#39;pen&#39;) {
+            applyDockProximity(e.clientX, e.clientY, false);
+          }
+        });
+        dock.addEventListener(&#39;pointerleave&#39;, resetDock);
+        dock.addEventListener(&#39;touchstart&#39;, e =&gt; {
+          const t = e.touches[0];
+          if (t) applyDockProximity(t.clientX, t.clientY, true);
+        }, { passive: true });
+        dock.addEventListener(&#39;touchmove&#39;, e =&gt; {
+          const t = e.touches[0];
+          if (t) applyDockProximity(t.clientX, t.clientY, true);
+        }, { passive: true });
+        dock.addEventListener(&#39;touchend&#39;, () =&gt; setTimeout(resetDock, 180), { passive: true });
+      }
+
+      // Global proximity scale + soft chime for .mag-icon elements
+      const radiusIcon = 78;
+      const updateIcons = (clientX, clientY) =&gt; {
+        document.querySelectorAll(&#39;.mag-icon&#39;).forEach(el =&gt; {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          const dist = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2));
+          if (dist &lt; radiusIcon) {
+            const p = 1 - dist / radiusIcon;
+            const scale = 1 + 0.22 * p;
+            el.style.transform = `scale(${scale.toFixed(3)})`;
+            el.classList.add(&#39;mag-hot&#39;);
+            if (dist &lt; 42 &amp;&amp; !lastHot.get(el)) {
+              lastHot.set(el, true);
+              playGlassSound(&#39;hover&#39;);
+            }
+          } else {
+            el.style.transform = &#39;&#39;;
+            el.classList.remove(&#39;mag-hot&#39;);
+            lastHot.set(el, false);
+          }
+        });
+      };
+
+      window.addEventListener(&#39;pointermove&#39;, e =&gt; {
+        if (e.pointerType === &#39;mouse&#39; || e.pointerType === &#39;pen&#39;) {
+          updateIcons(e.clientX, e.clientY);
+        }
+      }, { passive: true });
+
+      document.addEventListener(&#39;touchstart&#39;, e =&gt; {
+        const el = e.target.closest(&#39;.mag-icon, .glass-btn&#39;);
+        if (!el) return;
+        const icon = el.classList.contains(&#39;mag-icon&#39;) ? el : el.querySelector(&#39;.mag-icon&#39;);
+        if (icon) {
+          icon.style.transform = &#39;scale(1.22)&#39;;
+          icon.classList.add(&#39;mag-hot&#39;);
+          setTimeout(() =&gt; {
+            icon.style.transform = &#39;&#39;;
+            icon.classList.remove(&#39;mag-hot&#39;);
+          }, 220);
+        }
+        playGlassSound(&#39;hover&#39;);
+      }, { passive: true });
+    }
+
+    initProximityFX();
+
+  
+    // === 16:9 Home Banner (managed from Admin Panel) ===
+    function renderHomeBanner() {
+      const bn = APP_DATA.homeBanner || {};
+      const img = document.getElementById(&#39;homeBannerImg&#39;);
+      const empty = document.getElementById(&#39;homeBannerEmpty&#39;);
+      const cap = document.getElementById(&#39;homeBannerCaption&#39;);
+      if (!img || !empty || !cap) return;
+      if (bn.imageUrl) {
+        img.src = bn.imageUrl;
+        img.classList.remove(&#39;hidden&#39;);
+        empty.classList.add(&#39;hidden&#39;);
+        if (bn.caption) {
+          cap.textContent = bn.caption;
+          cap.classList.remove(&#39;hidden&#39;);
+        } else {
+          cap.classList.add(&#39;hidden&#39;);
+        }
+      } else {
+        img.removeAttribute(&#39;src&#39;);
+        img.classList.add(&#39;hidden&#39;);
+        empty.classList.remove(&#39;hidden&#39;);
+        cap.classList.add(&#39;hidden&#39;);
+      }
+    }
+
+    // === Student Profile Avatar Upload (ImgBB API with local fallback) ===
+    function applySavedAvatar() {
+      const saved = localStorage.getItem(&#39;ss2_user_avatar&#39;);
+      const wrap = document.getElementById(&#39;accAvatarWrap&#39;);
+      if (saved &amp;&amp; wrap) {
+        wrap.innerHTML = `&lt;img src=&quot;${saved}&quot; alt=&quot;صورة الطالب&quot; class=&quot;w-full h-full object-cover&quot; /&gt;`;
+      }
+    }
+
+    function triggerAvatarUpload() {
+      playGlassSound(&#39;click&#39;);
+      document.getElementById(&#39;avatarFileInp&#39;)?.click();
+    }
+
+    function compressImageToDataUrl(file, maxW = 480, quality = 0.82) {
+      return new Promise((resolve, reject) =&gt; {
+        const reader = new FileReader();
+        reader.onload = () =&gt; {
+          const img = new Image();
+          img.onload = () =&gt; {
+            const ratio = Math.min(1, maxW / img.width);
+            const canvas = document.createElement(&#39;canvas&#39;);
+            canvas.width = Math.round(img.width * ratio);
+            canvas.height = Math.round(img.height * ratio);
+            canvas.getContext(&#39;2d&#39;).drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL(&#39;image/jpeg&#39;, quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAvatarFileChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const st = document.getElementById(&#39;avatarUploadStatus&#39;);
+      st.classList.remove(&#39;hidden&#39;);
+      st.textContent = &#39;جاري تجهيز ورفع الصورة...&#39;;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 480, 0.82);
+        const key = (APP_DATA.imgbbKey || &#39;&#39;).trim();
+        let finalUrl = dataUrl;
+        if (key) {
+          const fd = new FormData();
+          fd.append(&#39;image&#39;, dataUrl.split(&#39;,&#39;)[1]);
+          const res = await fetch(&#39;https://api.imgbb.com/1/upload?key=&#39; + encodeURIComponent(key), {
+            method: &#39;POST&#39;,
+            body: fd
+          });
+          const j = await res.json();
+          if (j &amp;&amp; j.success &amp;&amp; j.data &amp;&amp; j.data.url) {
+            finalUrl = j.data.url;
+            st.textContent = &#39;تم رفع الصورة إلى الاستضافة بنجاح ✓&#39;;
+          } else {
+            st.textContent = &#39;تم الحفظ محلياً (تحقق من مفتاح ImgBB)&#39;;
+          }
+        } else {
+          st.textContent = &#39;تم حفظ الصورة محلياً (أضف مفتاح ImgBB من المدير للاستضافة السحابية)&#39;;
+        }
+        localStorage.setItem(&#39;ss2_user_avatar&#39;, finalUrl);
+        applySavedAvatar();
+        playGlassSound(&#39;alarm&#39;);
+        showToast(&#39;تم تحديث صورتك الشخصية&#39;);
+      } catch (err) {
+        st.textContent = &#39;تعذر تحميل الصورة، حاول مرة أخرى&#39;;
+      }
+      e.target.value = &#39;&#39;;
+    }
+
+    applySavedAvatar();
+    renderHomeBanner();
+
+  
+    // === In-App Gemini 2.5 Flash Tutor (via Cloudflare Worker /api/ai) ===
+    let aiHistory = [];
+    let aiLectureCtx = &#39;&#39;;
+    let aiBusy = false;
+
+    function getActiveWorkerUrl() {
+      const custom = (localStorage.getItem(&#39;ss2_worker_url&#39;) || &#39;&#39;).trim();
+      const base = (typeof WORKER_API_URL !== &#39;undefined&#39; &amp;&amp; WORKER_API_URL) ? WORKER_API_URL.trim() : &#39;&#39;;
+      return (custom || base || (APP_DATA &amp;&amp; APP_DATA.workerUrl) || &#39;&#39;).replace(/\/$/, &#39;&#39;);
+    }
+
+    function openAiModal(fromPlayer) {
+      playGlassSound(&#39;click&#39;);
+      aiLectureCtx = (fromPlayer &amp;&amp; currentLecture &amp;&amp; currentLecture.title) ? currentLecture.title : &#39;&#39;;
+      const lbl = document.getElementById(&#39;aiContextLabel&#39;);
+      if (lbl) {
+        lbl.textContent = aiLectureCtx
+          ? &#39;المحاضرة الحالية: &#39; + aiLectureCtx
+          : &#39;مقرر فيزياء الجسم الصلب (2) — المدرس عبد الرحمن محمد&#39;;
+      }
+      const wInp = document.getElementById(&#39;aiWorkerInp&#39;);
+      if (wInp) wInp.value = getActiveWorkerUrl();
+
+      if (aiHistory.length === 0) {
+        aiHistory.push({
+          role: &#39;model&#39;,
+          text: &#39;أهلاً بك في المساعد الذكي لمقرر فيزياء الجسم الصلب (2) (بإشراف المدرس عبد الرحمن محمد — خريج جامعة حمص). اسألني عن أي قانون أو مثال أو فكرة من المحاضرات الـ 13!&#39;
+        });
+      }
+      renderAiMessages();
+      document.getElementById(&#39;aiModal&#39;).classList.remove(&#39;hidden&#39;);
+      setTimeout(() =&gt; document.getElementById(&#39;aiInput&#39;)?.focus(), 100);
+    }
+
+    function closeAiModal() {
+      playGlassSound(&#39;click&#39;);
+      document.getElementById(&#39;aiModal&#39;).classList.add(&#39;hidden&#39;);
+    }
+
+    function toggleAiSettings() {
+      playGlassSound(&#39;click&#39;);
+      document.getElementById(&#39;aiSettingsBox&#39;).classList.toggle(&#39;hidden&#39;);
+    }
+
+    function saveAiWorkerUrl() {
+      const val = (document.getElementById(&#39;aiWorkerInp&#39;)?.value || &#39;&#39;).trim().replace(/\/$/, &#39;&#39;);
+      localStorage.setItem(&#39;ss2_worker_url&#39;, val);
+      document.getElementById(&#39;aiSettingsBox&#39;).classList.add(&#39;hidden&#39;);
+      playGlassSound(&#39;alarm&#39;);
+      showToast(val ? &#39;تم حفظ رابط خادم المساعد الذكي&#39; : &#39;تم مسح رابط الخادم&#39;);
+    }
+
+    function renderAiMessages() {
+      const wrap = document.getElementById(&#39;aiMessages&#39;);
+      if (!wrap) return;
+      wrap.innerHTML = aiHistory.map(m =&gt; {
+        const isUser = m.role === &#39;user&#39;;
+        return `
+          &lt;div class=&quot;flex ${isUser ? &#39;justify-start&#39; : &#39;justify-end&#39;}&quot;&gt;
+            &lt;div class=&quot;max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
+              isUser
+                ? &#39;bg-sky-500/25 border border-sky-300/35 text-sky-50&#39;
+                : &#39;bg-white/7 border border-white/15 text-slate-100&#39;
+            }&quot;&gt;${escapeHtmlSimple(m.text)}&lt;/div&gt;
+          &lt;/div&gt;
+        `;
+      }).join(&#39;&#39;);
+      if (aiBusy) {
+        wrap.innerHTML += `
+          &lt;div class=&quot;flex justify-end&quot;&gt;
+            &lt;div class=&quot;rounded-2xl px-3.5 py-2 text-xs bg-white/5 border border-white/10 text-sky-200 animate-pulse&quot;&gt;جاري التفكير...&lt;/div&gt;
+          &lt;/div&gt;
+        `;
+      }
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function sendAiQuick(txt) {
+      document.getElementById(&#39;aiInput&#39;).value = txt;
+      handleAiSubmit(new Event(&#39;submit&#39;));
+    }
+
+    async function handleAiSubmit(e) {
+      e.preventDefault();
+      if (aiBusy) return;
+      const inp = document.getElementById(&#39;aiInput&#39;);
+      const q = (inp?.value || &#39;&#39;).trim();
+      if (!q) return;
+
+      const workerUrl = getActiveWorkerUrl();
+      inp.value = &#39;&#39;;
+      aiHistory.push({ role: &#39;user&#39;, text: q });
+      playGlassSound(&#39;click&#39;);
+
+      if (!workerUrl) {
+        aiHistory.push({
+          role: &#39;model&#39;,
+          text: &#39;المساعد الذكي جاهز للربط! اضغط على أيقونة الإعدادات ⚙️ بالأعلى وألصق رابط Cloudflare Worker المرفق بعد نشره بمفتاحك المجاني من Google AI Studio.\nوللتواصل المباشر مع المدرس عبد الرحمن محمد (واتساب رسائل أو مكالمات): 0930182487&#39;
+        });
+        renderAiMessages();
+        return;
+      }
+
+      aiBusy = true;
+      document.getElementById(&#39;aiSendBtn&#39;).disabled = true;
+      renderAiMessages();
+
+      try {
+        const res = await fetch(workerUrl + &#39;/api/ai&#39;, {
+          method: &#39;POST&#39;,
+          headers: { &#39;Content-Type&#39;: &#39;application/json&#39; },
+          body: JSON.stringify({
+            question: q,
+            lectureTitle: aiLectureCtx,
+            history: aiHistory.slice(0, -1).slice(-6)
+          })
+        });
+        const data = await res.json();
+        if (res.ok &amp;&amp; data.answer) {
+          aiHistory.push({ role: &#39;model&#39;, text: data.answer });
+          const badge = document.getElementById(&#39;aiRemainingBadge&#39;);
+          if (badge &amp;&amp; typeof data.remainingToday === &#39;number&#39;) {
+            badge.textContent = `متبقٍ اليوم: ${data.remainingToday}`;
+            badge.classList.remove(&#39;hidden&#39;);
+          }
+          playGlassSound(&#39;hover&#39;);
+        } else {
+          aiHistory.push({ role: &#39;model&#39;, text: data.error || &#39;تعذر الحصول على إجابة الآن.&#39; });
+        }
+      } catch (err) {
+        aiHistory.push({
+          role: &#39;model&#39;,
+          text: &#39;تعذر الاتصال بالخادم حالياً. تأكد من الإنترنت ورابط الـ Worker، أو تواصل مع المدرس عبد الرحمن محمد عبر واتساب: 0930182487&#39;
+        });
+      } finally {
+        aiBusy = false;
+        document.getElementById(&#39;aiSendBtn&#39;).disabled = false;
+        renderAiMessages();
+      }
+    }
+
+  &lt;/script&gt;
+
+  &lt;!-- === Aurora Glassmorphism AI Tutor Modal (Gemini 2.5 Flash via Cloudflare Worker) === --&gt;
+  &lt;div id=&quot;aiModal&quot; class=&quot;modal-wrap hidden&quot;&gt;
+    &lt;div class=&quot;glass-card w-full max-w-lg h-[82vh] sm:h-[76vh] flex flex-col overflow-hidden bg-[#060A18]/92&quot;&gt;
+      &lt;div class=&quot;flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0&quot;&gt;
+        &lt;div class=&quot;min-w-0&quot;&gt;
+          &lt;div class=&quot;flex items-center gap-2&quot;&gt;
+            &lt;span class=&quot;text-sm font-extrabold text-sky-50&quot;&gt;✨ المساعد الذكي&lt;/span&gt;
+            &lt;span id=&quot;aiRemainingBadge&quot; class=&quot;hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-400/20 border border-violet-300/35 text-violet-200&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;div id=&quot;aiContextLabel&quot; class=&quot;text-[10.5px] text-sky-200/75 truncate&quot;&gt;مقرر فيزياء الجسم الصلب (2) — المدرس عبد الرحمن محمد&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;flex items-center gap-1.5 shrink-0&quot;&gt;
+          &lt;button type=&quot;button&quot; onclick=&quot;toggleAiSettings()&quot; class=&quot;glass-btn mag-icon w-8 h-8 rounded-full flex items-center justify-center text-xs&quot; title=&quot;رابط الخادم&quot;&gt;⚙️&lt;/button&gt;
+          &lt;button type=&quot;button&quot; onclick=&quot;closeAiModal()&quot; class=&quot;glass-btn mag-icon w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold&quot;&gt;✕&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      <!-- Optional Worker URL override -->
+      <div id="aiSettingsBox" class="hidden px-4 py-2.5 border-b border-white/10 bg-slate-950/60 space-y-2 shrink-0">
+        <label class="block text-[10.5px] font-bold text-sky-200">رابط Cloudflare Worker (مربوط بمفتاح Gemini 2.5 Flash):</label>
+        <div class="flex gap-2">
+          <input id="aiWorkerInp" type="url" dir="ltr" class="glass-input flex-1" placeholder="https://solid-state-2.yourname.workers.dev" />
+          <button type="button" onclick="saveAiWorkerUrl()" class="accent-btn rounded-xl px-3.5 py-1.5 text-xs shrink-0">حفظ</button>
+        </div>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2 flex gap-1.5 overflow-x-auto border-b border-white/5 shrink-0">
+        <button type="button" onclick="sendAiQuick('اشرح لي الفكرة الرئيسية والقوانين الأساسية في هذه المحاضرة باختصار')" class="glass-btn whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold text-sky-100">اشرح الفكرة الرئيسية</button>
+        <button type="button" onclick="sendAiQuick('ما هي أهم مصائد أسئلة الدورات (صح/خطأ) في هذا الدرس؟')" class="glass-btn whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold text-violet-100">مصائد الامتحان</button>
+        <button type="button" onclick="sendAiQuick('كيف يمكنني التواصل مع المدرس عبد الرحمن محمد وما المراحل التي يدرسها؟')" class="glass-btn whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold text-emerald-100">تواصل مع الأستاذ</button>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="aiMessages" class="flex-1 overflow-y-auto px-4 py-3 space-y-2.5"></div>
+
+      <!-- Composer -->
+      <form onsubmit="handleAiSubmit(event)" class="p-3 border-t border-white/10 flex items-center gap-2 shrink-0 bg-slate-950/40">
+        <input id="aiInput" type="text" class="glass-input flex-1" placeholder="اسأل عن أي قانون أو فكرة في المحاضرة..." maxlength="1000" autocomplete="off" />
+        <button id="aiSendBtn" type="submit" class="accent-btn rounded-2xl px-4 py-2 text-xs shrink-0">إرسال</button>
+      </form>
+    </div>
+  &lt;/div&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+
+
+--------------------------------------------------------------------------------
+6. FULL ADMIN PANEL SOURCE CODE (HTML/CSS/JS REFERENCE)
+--------------------------------------------------------------------------------
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover&quot; /&gt;
+  &lt;meta name=&quot;theme-color&quot; content=&quot;#03050C&quot; /&gt;
+  &lt;title&gt;إدارة فيزياء (2) — لوحة المدير&lt;/title&gt;
+  &lt;link rel=&quot;icon&quot; type=&quot;image/jpeg&quot; href=&quot;[BASE64_IMAGE_OMITTED]&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com/3.4.17&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    @import url(&#39;https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;display=swap&#39;);
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: &#39;Cairo&#39;, system-ui, sans-serif; color: #F0F9FF;
+      background:
+        radial-gradient(65% 45% at 12% 8%, rgba(14, 165, 233, 0.16), transparent 65%),
+        radial-gradient(55% 40% at 88% 18%, rgba(139, 92, 246, 0.15), transparent 65%),
+        #03050C;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(186, 230, 253, 0.16);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border-radius: 22px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .inp {
+      width: 100%; background: rgba(5, 9, 24, 0.65);
+      border: 1px solid rgba(186, 230, 253, 0.2); border-radius: 14px;
+      padding: 10px 12px; color: #F0F9FF; font-size: 13px; outline: none;
+    }
+    .inp:focus { border-color: #38BDF8; }
+    .accent-btn {
+      background: linear-gradient(135deg, #38BDF8, #6366F1);
+      color: #fff; font-weight: 800; border-radius: 14px; padding: 10px 16px; font-size: 13px;
+    }
+    .ghost-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(186,230,253,0.2);
+      border-radius: 12px; padding: 7px 12px; font-size: 12px; font-weight: 700;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.26), rgba(167,139,250,0.26));
+      border-color: rgba(125,211,252,0.45); color: #fff;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;px-4 py-5 pb-16&quot;&gt;
+  &lt;div class=&quot;max-w-2xl mx-auto space-y-5&quot;&gt;
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="[BASE64_IMAGE_OMITTED]" class="w-11 h-11 rounded-2xl object-cover border border-sky-200/25" alt="شعار" />
+        <div>
+          <h1 class="text-base font-extrabold">لوحة إدارة تطبيق الطلاب</h1>
+          <p class="text-[11px] text-slate-300/75">المدرس: عبد الرحمن محمد</p>
+        </div>
+      </div>
+      <button onclick="saveAndSync()" class="accent-btn">حفظ ومزامنة</button>
+    </header>
+
+    <!-- Navigation Chips -->
+    <div class="flex flex-wrap gap-2">
+      <button class="ghost-btn tab-btn active" onclick="openAdm('countdown', this)">⏱ المؤقت</button>
+      <button class="ghost-btn tab-btn" onclick="openAdm('years', this)">🎓 السنوات</button>
+      <button class="ghost-btn tab-btn" onclick="openAdm('subjects', this)">📘 المواد</button>
+      <button class="ghost-btn tab-btn" onclick="openAdm('lectures', this)">🎬 المحاضرات</button>
+      <button class="ghost-btn tab-btn" onclick="openAdm('quizzes', this)">🧠 الاختبارات</button>
+      <button class="ghost-btn tab-btn" onclick="openAdm('server', this)">☁️ الخادم</button>
+    </div>
+
+    <!-- 1. Exam Countdown -->
+    <section id="adm-countdown" class="glass-card p-5 space-y-3">
+      <h2 class="text-sm font-extrabold text-sky-200">مؤقت بدء الامتحانات النظرية</h2>
+      <div>
+        <label class="text-xs text-slate-300 mb-1 block">عنوان الامتحانات</label>
+        <input id="cdTitleInp" class="inp" placeholder="الامتحانات النظرية — الفصل الثاني" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-300 mb-1 block">تاريخ ووقت البدء</label>
+        <input id="cdDateInp" type="datetime-local" class="inp" dir="ltr" />
+      </div>
+      <button onclick="saveCountdown()" class="accent-btn w-full">تحديث المؤقت في تطبيق الطالب</button>
+
+      <div class="pt-4 mt-4 border-t border-white/10 space-y-3">
+        <h3 class="text-sm font-extrabold text-sky-200">صورة البانر أسفل المؤقت (16:9)</h3>
+        <div class="relative w-full aspect-video rounded-2xl overflow-hidden border border-sky-300/25 bg-slate-950/60 flex items-center justify-center">
+          <img id="bnPreviewImg" src="" alt="معاينة البانر" class="w-full h-full object-cover hidden" />
+          <span id="bnPreviewEmpty" class="text-xs text-slate-400">معاينة 16:9</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label class="ghost-btn px-4 py-2 rounded-xl text-xs font-bold text-sky-100 cursor-pointer">
+            📤 رفع صورة إلى الاستضافة
+            <input id="bnFileInp" type="file" accept="image/*" class="hidden" onchange="handleAdminBannerUpload(event)" />
+          </label>
+          <button type="button" onclick="clearAdminBanner()" class="ghost-btn px-3 py-2 rounded-xl text-xs font-bold text-rose-300">حذف الصورة</button>
+        </div>
+        <input id="bnUrlInp" class="inp" dir="ltr" placeholder="أو الصق رابط الصورة مباشرة (https://...)" />
+        <input id="bnCaptionInp" class="inp" placeholder="تعليق اختياري يظهر فوق الصورة" />
+        <button type="button" onclick="saveAdminBanner()" class="accent-btn w-full">حفظ صورة البانر (16:9)</button>
+        <p id="bnStatus" class="text-[11px] text-sky-300/85 hidden"></p>
+      </div>
+    </section>
+
+    <!-- 2. Academic Years -->
+    <section id="adm-years" class="glass-card p-5 space-y-3 hidden">
+      <h2 class="text-sm font-extrabold text-sky-200">إدارة السنوات الدراسية</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="yrName" class="inp" placeholder="مثال: السنة الأولى" />
+        <input id="yrDesc" class="inp" placeholder="وصف مختصر" />
+      </div>
+      <button onclick="addYear()" class="accent-btn w-full">+ إضافة سنة دراسية</button>
+      <div id="yearsAdminList" class="space-y-2 pt-2"></div>
+    </section>
+
+    <!-- 3. Subjects -->
+    <section id="adm-subjects" class="glass-card p-5 space-y-3 hidden">
+      <h2 class="text-sm font-extrabold text-sky-200">إدارة المواد الدراسية</h2>
+      <select id="subYearSel" class="inp"></select>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="subName" class="inp" placeholder="اسم المادة" />
+        <input id="subTeacher" class="inp" placeholder="اسم المدرس" />
+      </div>
+      <button onclick="addSubject()" class="accent-btn w-full">+ إضافة مادة للسنة المختارة</button>
+      <div id="subjectsAdminList" class="space-y-2 pt-2"></div>
+    </section>
+
+    <!-- 4. Lectures -->
+    <section id="adm-lectures" class="glass-card p-5 space-y-3 hidden">
+      <h2 class="text-sm font-extrabold text-sky-200">إدارة المحاضرات وروابط Google Drive</h2>
+      <select id="lecSubSel" class="inp"></select>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <input id="lecOrder" type="number" class="inp" placeholder="الترتيب (1، 2...)" value="1" />
+        <input id="lecTitle" class="inp sm:col-span-2" placeholder="عنوان المحاضرة" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="lecDur" class="inp" placeholder="المدة (مثال: 35 دقيقة)" />
+        <input id="lecUrl" class="inp" dir="ltr" placeholder="رابط Google Drive أو MP4" />
+      </div>
+      <button onclick="addLecture()" class="accent-btn w-full">+ إضافة محاضرة</button>
+      <div id="lecturesAdminList" class="space-y-2 pt-2"></div>
+    </section>
+
+    <!-- 5. Quizzes Bulk JSON Importer -->
+    <section id="adm-quizzes" class="glass-card p-5 space-y-3 hidden">
+      <h2 class="text-sm font-extrabold text-sky-200">استيراد أسئلة صح أو خطأ وتصحيح الكلمة الخاطئة (JSON)</h2>
+      <select id="qzLecSel" class="inp"></select>
+      <textarea id="qzJson" rows="6" class="inp font-mono text-xs" dir="ltr" placeholder='[{"statement":"تسمى الفجوة بالصوتية","isTrue":false,"wrongWord":"بالصوتية","correction":"بالممنوعة"}]'></textarea>
+      <button onclick="importQuizJson()" class="accent-btn w-full">إضافة الأسئلة للمحاضرة</button>
+    </section>
+
+    <!-- 6. Cloudflare Worker Settings -->
+    <section id="adm-server" class="glass-card p-5 space-y-3 hidden">
+      <h2 class="text-sm font-extrabold text-sky-200">ربط خادم Cloudflare Worker</h2>
+      <input id="workerUrlInp" class="inp" dir="ltr" placeholder="https://solid-state-2.yourname.workers.dev" />
+      <input id="adminKeyInp" type="password" class="inp" dir="ltr" placeholder="ADMIN_KEY السري" />
+      <div>
+        <label class="text-xs text-slate-300 mb-1 block">مفتاح استضافة الصور المجانية (ImgBB API Key)</label>
+        <input id="imgbbKeyInp" type="password" class="inp" dir="ltr" placeholder="مثال: a1b2c3d4... من api.imgbb.com" />
+      </div>
+      <button onclick="saveServerCfg()" class="accent-btn w-full">حفظ إعدادات الخادم والاستضافة</button>
+      <p class="text-[11px] text-slate-400">عند ترك الرابط فارغاً يعمل التطبيقان محلياً في وضع المعاينة الفورية.</p>
+    </section>
+
+    <div id="admToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 hidden px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-900/95 border border-sky-300/35 text-sky-100 shadow-2xl"></div>
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const DEFAULT_DATA = {
+      examCountdown: {
+        title: &quot;الامتحانات النظرية — الفصل الثاني&quot;,
+        targetIso: new Date(Date.now() + 18 * 86400000 + 5 * 3600000).toISOString().slice(0, 16)
+      },
+      years: [
+        { id: &quot;y1&quot;, name: &quot;السنة الأولى&quot;, desc: &quot;الأساسيات والمقررات التمهيدية&quot; },
+        { id: &quot;y2&quot;, name: &quot;السنة الثانية&quot;, desc: &quot;المقررات التخصصية الأولى&quot; },
+        { id: &quot;y3&quot;, name: &quot;السنة الثالثة&quot;, desc: &quot;الفيزياء الحديثة والصلبة&quot; },
+        { id: &quot;y4&quot;, name: &quot;السنة الرابعة&quot;, desc: &quot;المشاريع والمقررات المتقدمة&quot; }
+      ],
+      subjects: [
+        { id: &quot;s_ss2&quot;, yearId: &quot;y3&quot;, name: &quot;فيزياء الجسم الصلب (2)&quot;, teacher: &quot;عبد الرحمن محمد&quot; },
+        { id: &quot;s_qm&quot;, yearId: &quot;y3&quot;, name: &quot;ميكانيك الكم (2)&quot;, teacher: &quot;قسم الفيزياء&quot; }
+      ],
+      lectures: [
+        { id: &quot;l1&quot;, subjectId: &quot;s_ss2&quot;, order: 1, title: &quot;المحاضرة الأولى — مقدمة نظرية الحزم&quot;, duration: &quot;28 دقيقة&quot;, driveUrl: &quot;&quot;, locked: false, quiz: [] },
+        { id: &quot;l2&quot;, subjectId: &quot;s_ss2&quot;, order: 2, title: &quot;المحاضرة الثانية — نموذج كرونيغ-بيني&quot;, duration: &quot;34 دقيقة&quot;, driveUrl: &quot;&quot;, locked: false, quiz: [] },
+        { id: &quot;l3&quot;, subjectId: &quot;s_ss2&quot;, order: 3, title: &quot;المحاضرة الثالثة — الكتلة الفعالة للإلكترون&quot;, duration: &quot;39 دقيقة&quot;, driveUrl: &quot;&quot;, locked: false, quiz: [] }
+      ]
+    };
+
+    let DATA = JSON.parse(localStorage.getItem(&#39;ss2_aurora_data&#39;) || &#39;null&#39;) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+    function toast(m) {
+      const t = document.getElementById(&#39;admToast&#39;); t.textContent = m; t.classList.remove(&#39;hidden&#39;);
+      clearTimeout(window._at); window._at = setTimeout(() =&gt; t.classList.add(&#39;hidden&#39;), 2400);
+    }
+
+    function openAdm(id, btn) {
+      [&#39;countdown&#39;, &#39;years&#39;, &#39;subjects&#39;, &#39;lectures&#39;, &#39;quizzes&#39;, &#39;server&#39;].forEach(k =&gt; {
+        document.getElementById(&#39;adm-&#39; + k).classList.toggle(&#39;hidden&#39;, k !== id);
+      });
+      document.querySelectorAll(&#39;.tab-btn&#39;).forEach(b =&gt; b.classList.remove(&#39;active&#39;));
+      if (btn) btn.classList.add(&#39;active&#39;);
+      renderAll();
+    }
+
+    function persistLocal() {
+      localStorage.setItem(&#39;ss2_aurora_data&#39;, JSON.stringify(DATA));
+    }
+
+    async function saveAndSync() {
+      persistLocal();
+      const url = (localStorage.getItem(&#39;ss2_worker_url&#39;) || &#39;&#39;).replace(/\/$/, &#39;&#39;);
+      const key = localStorage.getItem(&#39;ss2_admin_key&#39;) || &#39;&#39;;
+      if (url &amp;&amp; key) {
+        try {
+          const r = await fetch(url + &#39;/api/admin/config&#39;, {
+            method: &#39;POST&#39;,
+            headers: { &#39;Content-Type&#39;: &#39;application/json&#39;, &#39;X-Admin-Key&#39;: key },
+            body: JSON.stringify(DATA)
+          });
+          if (r.ok) { toast(&#39;تمت المزامنة مع Cloudflare بنجاح ✓&#39;); return; }
+          toast(&#39;حُفظ محلياً — تحقق من ADMIN_KEY أو رابط Worker&#39;);
+          return;
+        } catch (e) {}
+      }
+      toast(&#39;تم الحفظ محلياً بنجاح ✓&#39;);
+    }
+
+    function saveCountdown() {
+      DATA.examCountdown = {
+        title: document.getElementById(&#39;cdTitleInp&#39;).value.trim() || &#39;موعد الامتحان النظري القادم&#39;,
+        targetIso: document.getElementById(&#39;cdDateInp&#39;).value
+      };
+      saveAndSync();
+    }
+
+    function addYear() {
+      const name = document.getElementById(&#39;yrName&#39;).value.trim();
+      if (!name) return toast(&#39;اكتب اسم السنة الدراسية&#39;);
+      DATA.years.push({ id: &#39;y_&#39; + Date.now(), name, desc: document.getElementById(&#39;yrDesc&#39;).value.trim() });
+      document.getElementById(&#39;yrName&#39;).value = &#39;&#39;;
+      document.getElementById(&#39;yrDesc&#39;).value = &#39;&#39;;
+      persistLocal(); renderAll(); toast(&#39;تمت إضافة السنة الدراسية&#39;);
+    }
+    function delYear(id) {
+      DATA.years = DATA.years.filter(y =&gt; y.id !== id);
+      persistLocal(); renderAll();
+    }
+
+    function addSubject() {
+      const name = document.getElementById(&#39;subName&#39;).value.trim();
+      const yearId = document.getElementById(&#39;subYearSel&#39;).value;
+      if (!name || !yearId) return toast(&#39;اختر السنة واكتب اسم المادة&#39;);
+      DATA.subjects.push({ id: &#39;s_&#39; + Date.now(), yearId, name, teacher: document.getElementById(&#39;subTeacher&#39;).value.trim() || &#39;عبد الرحمن محمد&#39; });
+      document.getElementById(&#39;subName&#39;).value = &#39;&#39;;
+      persistLocal(); renderAll(); toast(&#39;تمت إضافة المادة&#39;);
+    }
+    function delSubject(id) {
+      DATA.subjects = DATA.subjects.filter(s =&gt; s.id !== id);
+      persistLocal(); renderAll();
+    }
+
+    function addLecture() {
+      const title = document.getElementById(&#39;lecTitle&#39;).value.trim();
+      const subjectId = document.getElementById(&#39;lecSubSel&#39;).value;
+      if (!title || !subjectId) return toast(&#39;اختر المادة واكتب عنوان المحاضرة&#39;);
+      DATA.lectures.push({
+        id: &#39;l_&#39; + Date.now(), subjectId,
+        order: Number(document.getElementById(&#39;lecOrder&#39;).value) || (DATA.lectures.length + 1),
+        title,
+        duration: document.getElementById(&#39;lecDur&#39;).value.trim() || &#39;30 دقيقة&#39;,
+        driveUrl: document.getElementById(&#39;lecUrl&#39;).value.trim(),
+        locked: false, quiz: []
+      });
+      document.getElementById(&#39;lecTitle&#39;).value = &#39;&#39;;
+      document.getElementById(&#39;lecUrl&#39;).value = &#39;&#39;;
+      persistLocal(); renderAll(); toast(&#39;تمت إضافة المحاضرة&#39;);
+    }
+    function toggleLock(id) {
+      const l = DATA.lectures.find(x =&gt; x.id === id);
+      if (l) { l.locked = !l.locked; persistLocal(); renderAll(); }
+    }
+    function delLecture(id) {
+      DATA.lectures = DATA.lectures.filter(l =&gt; l.id !== id);
+      persistLocal(); renderAll();
+    }
+
+    function importQuizJson() {
+      const lecId = document.getElementById(&#39;qzLecSel&#39;).value;
+      const raw = document.getElementById(&#39;qzJson&#39;).value.trim();
+      try {
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) throw new Error(&#39;يجب أن يكون JSON مصفوفة&#39;);
+        const l = DATA.lectures.find(x =&gt; x.id === lecId);
+        if (!l) return toast(&#39;اختر محاضرة&#39;);
+        l.quiz = arr;
+        persistLocal();
+        toast(`تم استيراد ${arr.length} سؤال للمحاضرة ✓`);
+      } catch (e) {
+        toast(&#39;صيغة JSON غير صحيحة&#39;);
+      }
+    }
+
+    function saveServerCfg() {
+      localStorage.setItem(&#39;ss2_worker_url&#39;, document.getElementById(&#39;workerUrlInp&#39;).value.trim());
+      localStorage.setItem(&#39;ss2_admin_key&#39;, document.getElementById(&#39;adminKeyInp&#39;).value.trim());
+      toast(&#39;تم حفظ إعدادات Cloudflare Worker&#39;);
+    }
+
+    function renderAll() {
+      document.getElementById(&#39;cdTitleInp&#39;).value = (DATA.examCountdown || {}).title || &#39;&#39;;
+      document.getElementById(&#39;cdDateInp&#39;).value = (DATA.examCountdown || {}).targetIso || &#39;&#39;;
+      document.getElementById(&#39;workerUrlInp&#39;).value = localStorage.getItem(&#39;ss2_worker_url&#39;) || &#39;&#39;;
+      document.getElementById(&#39;adminKeyInp&#39;).value = localStorage.getItem(&#39;ss2_admin_key&#39;) || &#39;&#39;;
+
+      document.getElementById(&#39;yearsAdminList&#39;).innerHTML = DATA.years.map(y =&gt; `
+        &lt;div class=&quot;flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10&quot;&gt;
+          &lt;div&gt;&lt;div class=&quot;text-sm font-bold&quot;&gt;${y.name}&lt;/div&gt;&lt;div class=&quot;text-[11px] text-slate-400&quot;&gt;${y.desc || &#39;&#39;}&lt;/div&gt;&lt;/div&gt;
+          &lt;button onclick=&quot;delYear(&#39;${y.id}&#39;)&quot; class=&quot;ghost-btn text-rose-300&quot;&gt;حذف&lt;/button&gt;
+        &lt;/div&gt;
+      `).join(&#39;&#39;);
+
+      document.getElementById(&#39;subYearSel&#39;).innerHTML = DATA.years.map(y =&gt; `&lt;option value=&quot;${y.id}&quot;&gt;${y.name}&lt;/option&gt;`).join(&#39;&#39;);
+      document.getElementById(&#39;subjectsAdminList&#39;).innerHTML = DATA.subjects.map(s =&gt; {
+        const y = DATA.years.find(x =&gt; x.id === s.yearId);
+        return `
+          &lt;div class=&quot;flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10&quot;&gt;
+            &lt;div&gt;&lt;div class=&quot;text-sm font-bold&quot;&gt;${s.name}&lt;/div&gt;&lt;div class=&quot;text-[11px] text-sky-300&quot;&gt;${y ? y.name : &#39;&#39;} • ${s.teacher || &#39;&#39;}&lt;/div&gt;&lt;/div&gt;
+            &lt;button onclick=&quot;delSubject(&#39;${s.id}&#39;)&quot; class=&quot;ghost-btn text-rose-300&quot;&gt;حذف&lt;/button&gt;
+          &lt;/div&gt;
+        `;
+      }).join(&#39;&#39;);
+
+      document.getElementById(&#39;lecSubSel&#39;).innerHTML = DATA.subjects.map(s =&gt; `&lt;option value=&quot;${s.id}&quot;&gt;${s.name}&lt;/option&gt;`).join(&#39;&#39;);
+      document.getElementById(&#39;qzLecSel&#39;).innerHTML = DATA.lectures.map(l =&gt; `&lt;option value=&quot;${l.id}&quot;&gt;${l.title}&lt;/option&gt;`).join(&#39;&#39;);
+      document.getElementById(&#39;lecturesAdminList&#39;).innerHTML = DATA.lectures.map(l =&gt; `
+        &lt;div class=&quot;flex items-center justify-between gap-2 p-3 rounded-xl bg-white/5 border border-white/10&quot;&gt;
+          &lt;div class=&quot;min-w-0&quot;&gt;
+            &lt;div class=&quot;text-sm font-bold truncate&quot;&gt;#${l.order || 1} — ${l.title}&lt;/div&gt;
+            &lt;div class=&quot;text-[11px] text-slate-400&quot;&gt;${l.duration || &#39;&#39;} • ${(l.quiz || []).length} أسئلة&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;flex gap-1.5 shrink-0&quot;&gt;
+            &lt;button onclick=&quot;toggleLock(&#39;${l.id}&#39;)&quot; class=&quot;ghost-btn ${l.locked ? &#39;text-amber-300&#39; : &#39;text-emerald-300&#39;}&quot;&gt;${l.locked ? &#39;🔒 مقفلة&#39; : &#39;🔓 مفتوحة&#39;}&lt;/button&gt;
+            &lt;button onclick=&quot;delLecture(&#39;${l.id}&#39;)&quot; class=&quot;ghost-btn text-rose-300&quot;&gt;حذف&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      `).join(&#39;&#39;);
+    }
+
+    renderAll();
+  
+    // === 16:9 Home Banner &amp; ImgBB Key ===
+    function renderBannerPreview() {
+      const bn = DATA.homeBanner || {};
+      const img = document.getElementById(&#39;bnPreviewImg&#39;);
+      const empty = document.getElementById(&#39;bnPreviewEmpty&#39;);
+      const urlInp = document.getElementById(&#39;bnUrlInp&#39;);
+      const capInp = document.getElementById(&#39;bnCaptionInp&#39;);
+      const kInp = document.getElementById(&#39;imgbbKeyInp&#39;);
+      if (kInp) kInp.value = DATA.imgbbKey || &#39;&#39;;
+      if (urlInp) urlInp.value = bn.imageUrl || &#39;&#39;;
+      if (capInp) capInp.value = bn.caption || &#39;&#39;;
+      if (bn.imageUrl &amp;&amp; img &amp;&amp; empty) {
+        img.src = bn.imageUrl;
+        img.classList.remove(&#39;hidden&#39;);
+        empty.classList.add(&#39;hidden&#39;);
+      } else if (img &amp;&amp; empty) {
+        img.removeAttribute(&#39;src&#39;);
+        img.classList.add(&#39;hidden&#39;);
+        empty.classList.remove(&#39;hidden&#39;);
+      }
+    }
+
+    function compressBanner(file, maxW = 1280, quality = 0.84) {
+      return new Promise((resolve, reject) =&gt; {
+        const reader = new FileReader();
+        reader.onload = () =&gt; {
+          const im = new Image();
+          im.onload = () =&gt; {
+            const ratio = Math.min(1, maxW / im.width);
+            const c = document.createElement(&#39;canvas&#39;);
+            c.width = Math.round(im.width * ratio);
+            c.height = Math.round(im.height * ratio);
+            c.getContext(&#39;2d&#39;).drawImage(im, 0, 0, c.width, c.height);
+            resolve(c.toDataURL(&#39;image/jpeg&#39;, quality));
+          };
+          im.onerror = reject;
+          im.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAdminBannerUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const st = document.getElementById(&#39;bnStatus&#39;);
+      st.classList.remove(&#39;hidden&#39;);
+      st.textContent = &#39;جاري رفع الصورة...&#39;;
+      try {
+        const dataUrl = await compressBanner(file);
+        const key = (document.getElementById(&#39;imgbbKeyInp&#39;)?.value || DATA.imgbbKey || &#39;&#39;).trim();
+        let finalUrl = dataUrl;
+        if (key) {
+          const fd = new FormData();
+          fd.append(&#39;image&#39;, dataUrl.split(&#39;,&#39;)[1]);
+          const res = await fetch(&#39;https://api.imgbb.com/1/upload?key=&#39; + encodeURIComponent(key), { method: &#39;POST&#39;, body: fd });
+          const j = await res.json();
+          if (j &amp;&amp; j.success &amp;&amp; j.data &amp;&amp; j.data.url) {
+            finalUrl = j.data.url;
+            st.textContent = &#39;تم رفع البانر إلى ImgBB بنجاح ✓&#39;;
+          } else {
+            st.textContent = &#39;تم الحفظ محلياً (تحقق من مفتاح ImgBB)&#39;;
+          }
+        } else {
+          st.textContent = &#39;تم الحفظ محلياً — أضف مفتاح ImgBB في تبويب «الخادم» للرفع السحابي الدائم.&#39;;
+        }
+        document.getElementById(&#39;bnUrlInp&#39;).value = finalUrl;
+        DATA.homeBanner = { imageUrl: finalUrl, caption: document.getElementById(&#39;bnCaptionInp&#39;).value.trim() };
+        renderBannerPreview();
+        saveAndSync();
+      } catch (err) {
+        st.textContent = &#39;تعذر رفع الصورة.&#39;;
+      }
+      e.target.value = &#39;&#39;;
+    }
+
+    function saveAdminBanner() {
+      DATA.homeBanner = {
+        imageUrl: document.getElementById(&#39;bnUrlInp&#39;).value.trim(),
+        caption: document.getElementById(&#39;bnCaptionInp&#39;).value.trim()
+      };
+      renderBannerPreview();
+      saveAndSync();
+    }
+
+    function clearAdminBanner() {
+      DATA.homeBanner = { imageUrl: &#39;&#39;, caption: &#39;&#39; };
+      renderBannerPreview();
+      saveAndSync();
+    }
+
+    const _origSaveSrv = typeof saveServerCfg === &#39;function&#39; ? saveServerCfg : null;
+    saveServerCfg = function() {
+      DATA.imgbbKey = (document.getElementById(&#39;imgbbKeyInp&#39;)?.value || &#39;&#39;).trim();
+      persistLocal();
+      if (_origSaveSrv) _origSaveSrv();
+      else toast(&#39;تم حفظ إعدادات الخادم&#39;);
+    };
+
+    const _origRenderAll = typeof renderAll === &#39;function&#39; ? renderAll : null;
+    renderAll = function() {
+      if (_origRenderAll) _origRenderAll();
+      renderBannerPreview();
+    };
+    renderBannerPreview();
+
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+
+--------------------------------------------------------------------------------
+7. FULL 22-PAGE COURSE KNOWLEDGE BASE (فيزياء الجسم الصلب 2 — د. عبلة)
+--------------------------------------------------------------------------------
+export const COURSE_KB = "--- صفحة 1 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 1 من 22 \nمقرر فيزياء الجسم  الصلب (2 )— د. عبلة  \nإعداد وتنسيق: عبد الرحمن محمد      |0930182487 \nالمرجع الشامل للمحاضرات النظرية (1–13)، المعادلات الاحترافية، الرسومات التوضيحية، خرائط  المفاهيم الذهنية، والمسائل المحلولة  \n المحاضرة الأولى: الحركة الإلكترونية والعزوم المغناطيسية وأنماط التمغنط \n◆ أولاً: المنشأ الذري للعزم  المغناطيسي وماغنتون بور  \n• نوعا الحركة الإلكترونية: توجد  في الذرة حركتان أساسيتان للإلكترونات هما الحركة المدارية والحركة السبينية (المغزلية)، ويمتلك \nالإلكترون نتيجة كل  ٍّ منهما عزما ً مغناطيسيا ً خاصا ً: \n• العزم المغناطيسي المداري: ينشأ نتيجة دوران الإلكترونات في مداراتها المغلقة حول النواة. \n• العزم المغناطيسي السبيني (المغزلي): ينشأ نتيجة دوران الإلكترون حول محوره الخاص. \n• العزم المغناطيسي الذري الكلي : ينتج من التركيب والاتحاد الشعاعي لهذين العزمين (العزم المداري والعزم السبيني). \n• التشبيه الكهربائي للمدار الإلكتروني: يُشبَّه دوران الإلكترون في  مداره حول النواة بتيار كهربائي يسري في سلك معدني معقوف \nعلى شكل حلقة دائرية مغلقة عديمة المقاومة. \n• نظرية بور وماغنتون بور (حفظ): وفقا ً لنظرية بور، يكون العزم الزاوي المداري للإلكترون مضاعفا ً صحيحا ً للثابت (ℏ)، \nوتُعرَّف الواحدة الأساسية للعزم المغناطيسي الذري بـ «ماغنتون بور (»μB:) \n𝛍𝐁 = 𝐞 · ℏ 2 𝐦𝐞  = 9.27 × 10−24  J/T  (A·m 2) \n(الواحدة الأساسية للعزم  المغناطيسي الذري — ماغنتون بور (حفظ)) \n◆ ثانيا ً: المواد عكسية المغنطة (الديامغناطيسية - Diamagnetic) \n •توجيه العزوم (سؤال دورة): في المواد عكسية المغنطة، تكون العزوم المغناطيسية لجميع الإلكترونات موجهة بحيث يلغي بعضها \nبعضا ً بشكل تام. \n• العزم الذري الصافي: لا تمتلك  الذرة ككل أي عزم مغناطيسي صاف ٍ في غياب الحقل الخارجي (μ = 0 .) \n •البنية الإلكترونية: تكون الطبقة الإلكترونية الخارجية مكتملة تماما ً (جميع الإلكترونات متزاوجة). \n• الطواعية المغناطيسية (χ )واتجاه التمغنط: تكون الطواعية المغناطيسية (χ )سالبة وصغيرة جداً،  ويكون شعاع التمغنط (M⃗  )\nموجها ً بعكس اتجاه الحقل المغناطيسي المطبق (H⃗ .) \n •السماحية (النفوذية) المغناطيسية: تكون السماحية المغناطيسية للمادة (μm )أصغر من سماحية الخلاء الحر μ₀): (μ(m  <\nμ₀ .) \n •أمثلة على المواد عكسية المغنطة: الغازات النادرة أحادية الذرة مثل (He, Ne)، والأيونات ذات  الطبقات المغلقة مثل (Na⁺, \nCl ⁻)، والعناصر التساهمية مثل (C, Si, Ge)، وأغلب المركبات العضوية. (ملاحظة هامة: لا تكون جميع الغازات عكسية \nالمغنطة). \n◆ ثالثا ً: المواد طردية المغنطة (البارامغناطيسية - Paramagnetic ) \n •الإلغاء الجزئي للعزوم: يحدث إلغاء جزئي فقط للعزوم الإلكترونية داخل الذرة، وبالتالي تمتلك  الذرة عزما ً مغناطيسيا ً صافيا ً دائما ً. \n(ملاحظة: المواد التي تمتلك ذراتها عزما ً صافيا ً قد تكون طردية أو  حديدية أو فريمغناطيسية). \n• البنية الإلكترونية: تكون طبقتها  الإلكترونية الخارجية غير مكتملة (تحتوي على إلكترونات مفردة غير متزاوجة). \n• السماحية والطواعية المغناطيسية: تكون سماحيتها المغناطيسية أكبر من سماحية الخلاء (μm  >μ₀)، وطواعيتها المغناطيسية \n(χ )موجبة وصغيرة، ويكون شعاع التمغنط (M⃗ )في نفس اتجاه الحقل المغناطيسي المطبق (H⃗ .)\n\n--- صفحة 2 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 2 من 22 \n •أمثلة على المواد طردية المغنطة: أملاح العناصر الانتقالية، أملاح وأكاسيد العناصر الترابية النادرة، والمعادن الانتقالية وكذلك \nالمعادن (Fe, Co, Ni )فوق درجة حرارة كوري. \n◆ رابعا ً: المواد الحديدية المغنطة، مساهمة المدارات، وشعاع التمغنط  \n• المواد الحديدية المغنطة (Ferromagnetic :)تمتاز بأن  طواعيتها المغناطيسية (χ )موجبة وكبيرة جداً، وتكون سماحيتها \nالمغناطيسية أكبر بكثير من سماحية الخلاء (μm ≫ μ₀ .) \n •مساهمة الإلكترون الخارجي غير المتزاوج: يمكن للإلكترون الخارجي المفرد أن يسهم في كل  ٍّ من العزم المداري والعزم السبيني \nوفق حالته المدارية : \n• في الحالة المدارية (s  :)حيث رقم الكم المداري (L = 0)،  يكون العزم المغناطيسي المداري معدوماً، وتقتصر المساهمة على \nالعزم السبيني فقط. \n• في الحالتين المداريتين (p )أو (d :)حيث (L ≠ 0)، يكون العزم المغناطيسي المداري غير معدوم ويسهم إلى جانب العزم \nالسبيني. \n• العزم النووي: العزم المغناطيسي للبروتون أو النترون صغير جدا ً بالمقارنة مع العزم المغناطيسي للإلكترون. \n• شعاع التمغنط (M⃗( )هام جدا ً): تُوصَف مغنطة المادة بالكمية الشعاعية التي تُدعى «شعاع التمغنط M⃗»، وتساوي قيمته العزم \nالمغناطيسي الكلي في واحدة الحجم  من المادة. \n• الحقل المغناطيسي الكلي في المادة: يعتمد الحقل المغناطيسي الكلي (B⃗ )داخل المادة على كل  ٍّ من الحقل المغناطيسي الخارجي \nالمطبق (H⃗ )وتمغنط المادة (M⃗ :) \n𝐌⃗    = 𝛍⃗  𝐕 \n(تعريف شعاع التمغنط بدلالة العزم  المغناطيسي والحجم  (هام )) \n \nالشكل التوضيحي (1 :)مقارنة الحركة المدارية والسبينية للإلكترون وخريطة مفاهيم  التصنيف  المغناطيسي للمواد.\n\n--- صفحة 3 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 3 من 22 \n◆ خامسا ً: القوانين الأساسية  والعلاقات الرياضية للمغناطيسية (صفحة 2 من المذكرة) \nالمفهوم الفيزيائي  العلاقة الرياضية الاحترافية (OMML ) دلالات الرموز والملاحظات  \n1 .العزم المغناطيسي  المداري  والتيار \n𝛍 = 𝐀 · 𝐈 · 𝐧 \n𝐈 = 𝐞 · 𝐯 2π𝐫 A مساحة الحلقة،  I   شدة التيار، n عدد اللفات  \n2 .العزم المداري  بدلالة السرعة  \nونصف القطر  𝛍(orbit) = 𝐞 · 𝐯 · 𝐫 2   يُستخدم عند إعطاء  نصف القطر r  والسرعة المدارية v \n3 . شعاع التمغنط (بدلالة  الحجم أو \nالكتلة  والكثافة ) \n𝐌 = 𝛍 𝐕 = 𝛍 · 𝛒 𝐦  \n𝐕 = 𝐦 𝛒  \nV  الحجم (m³)، m الكتلة (kg)، ρ  \n الكثافة (kg/m³ ) \n4 . شعاع التمغنط (بإعطاء  التيار \nوالمساحة ) 𝐌 = 𝛍 𝐕 = 𝐀 · 𝐈 𝐕  واحدة شدة  التمغنط M  هي (A/m) \n5 .قوانين الحجوم  الهندسية  \n𝐕cube = 𝐚3   ,   𝐀sq = 𝐚2 \n𝐕sph = 4 3π𝐫3   ,   𝐕cyl = π𝐫2𝐥 \nتحويل الواحدات: nm × 10⁻⁹ → \nm  ، و  Å × 10⁻¹⁰ → m \n6 . تمغنط الإشباع  الأعظمي (Ms) 𝐌𝐬 = 𝐧𝐁 · 𝛍𝐁 · 𝐍 nB عدد الإلكترونات  (ماغنتونات بور )،  μB  =9.27×10⁻²⁴ \n7 .تركيز الذرات  N ( عدد الذرات  \nفي واحدة  الحجم m⁻³ ) 𝐍 = 𝐍𝐀 · 𝛒 𝐀    ,   𝐍 = 𝐧 𝐕 = 𝐧 𝐚3 بسيطة SC: n=1  |متمركزة الجسم BCC: n=2  |متمركزة الوجوه: n=4 (أو 3) \n8 . حقل تحريض  الإشباع  (Bs) 𝐁𝐬 = 𝛍0 · 𝐌𝐬   ,   𝛍0 = 4π × 10−7 Ms تمغنط الإشباع،  μ₀ سماحية الخلاء الحر \n9 . الطواعية المغناطيسية  (χ  )\nوالسماحية (μm) \n𝛘 = 𝐌 𝐇 = 𝐌 · 𝛍0 𝐁  \n𝛍𝐦 = 𝛍0(1 + 𝛘) \nإذا أُعطي B  بدلاً من H  نعوض H = \nB / μ₀ \n10 .شدة الحقل  المغناطيسي  H  \nوحقل التحريض  B \n𝐇 = 𝐧𝐈 = 𝐍𝐈 𝐥    ,   𝐁 = 𝛍𝐦𝐇 = 𝛍0(𝐇 + 𝐌) \n𝐇 = 𝐁 𝛍0  − 𝐌 \nفي الخلاء: B₀ = μ₀ H ، وعند \nحساب H من B وM  نستخدم السطر  \nالثاني\n\n--- صفحة 4 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 4 من 22 \n \nخريطة مفاهيم  (1 )للحفظ السريع: شجرة القرار لاختيار القانون المناسب في مسائل المغناطيسية وتحويل الواحدات. \n◆ سادسا ً: المسائل والأمثلة التطبيقية المحلولة (الأمثلة 1 إلى 8 - صفحتا 3 و4) \n✍ المثال (1 :)وشيعة دائرية قطرها (14 cm )مؤلفة من (300 لفة)، يسري فيها تيار كهربائي شدته (I = 15 A  .)\nاحسب قيمة العزم المغناطيسي الناتج عن هذه الوشيعة. \n• الحل: نصف قطر الوشيعة r = 7 cm = 0.07 m ، ومساحة المقطع A = π r²،  فيكون  العزم المغناطيسي  الكلي : \n𝛍 = 𝐧 · 𝐀 · 𝐈 = 300 × π × (0.07)2 × 15 = 69.27  A·m2 \n✍ المثال (2 :)مغناطيس من الفولاذ عزمه المغناطيسي (μ = 2.5 A·m² )وكتلته (m = 6.6 × 10⁻³ kg .)إذا \nعلمت أن كثافة الفولاذ (ρ = 7.9 × 10³ kg/m³)، أوجد شدة التمغنط المغناطيسي (M.) \n •الحل: نعوض علاقة الحجم  V = m / ρ في قانون التمغنط M = μ / V : \n𝐌 = 𝛍 𝐕 = 𝛍 · 𝛒 𝐦  = 2.5 × 7.9 × 103 6.6 × 10−3  = 2.99 × 106  A/m \n✍ المثال (3 :)يتم لف سلك ناقل يسري فيه تيار شدته (I = 5 A )على حلقة صُنعت نواتها من حديد سماحيته المغناطيسية \n(μm  =5000 μ₀ .)إذا علمت أن كثافة اللفات (n = 60 لفة/متر)، أوجد كلاً من ⃗H  و⃗B في داخل النوى. \n• الحل: نحسب  شدة الحقل  المغناطيسي H  وحقل التحريض  المغناطيسي  B بداخل النواة الحديدية: \n𝐇 = 𝐧 · 𝐈 = 60 × 5 = 300  A/m     ,     𝐁 = 𝛍𝐦 · 𝐇 = 5000 𝛍0 × 300 = 1.88  T \n✍ المثال (4 :)تمتلك خليطة معدنية تمغنطا ً قدره (M = 1.2 × 10⁶ A/m )عندما تكون قيمة الحقل المغناطيسي (H = \n200 A/m .)احسب: (1 )الطواعية المغناطيسية (2) ،χ السماحية المغناطيسية μm، (3 )حقل التحريض ⃗B بداخل \nالخليطة، ثم حدد نوع التمغنط المقترح لهذه المادة. \n• الحل: 1 )حساب الطواعية المغناطيسية χ  والسماحية المغناطيسية μm: \n𝛘 = 𝐌 𝐇 = 1.2 × 106 200  = 6000    ,    𝛍𝐦 = 𝛍0(1 + 𝛘) = 7.54 × 10−3  H/m\n\n--- صفحة 5 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 5 من 22 \n▪ 2 )حساب حقل التحريض B داخل الخليطة وتحديد  نوع التمغنط (بما  أن χ = 6000  كبيرة جدا ً وموجبة فالمادة إما حديدية المغنطة أو \nفريّتية): \n𝐁 = 𝛍𝐦 · 𝐇 = 7.54 × 10−3 × 200 = 1.51  T \n✍ المثال (5 :)وشيعة ملفوفة من سلك نحاسي بطول (l = 200 mm )وعدد لفاتها (n = 200 لفة)، يسري فيها تيار \nشدته (I = 10 A .) المطلوب: (1 )شدة الحقل المغناطيسي H، (2) حقل التحريض في الخلاء B₀، (3) حقل التحريض B \nعند وضع قضيب تيتانيوم بداخله علما ً أن (χ = 1.81 × 10⁻⁴)، (4) قيمة التمغنط M . \n •الحل: 1 )حساب شدة الحقل  المغناطيسي H وحقل التحريض في الخلاء B₀ : \n𝐇 = 𝐧 · 𝐈 𝐥  = 200 × 10 200 × 10−3 = 1 × 104  A/m    ,    𝐁0 = 𝛍0𝐇 = 1.257 × 10−2  T \n▪ 2 ) حقل التحريض  B بوجود قضيب التيتانيوم (لا يتغير ضمن  المرتبة الثالثة لأن χ صغير جدا ً) وحساب التمغنط M : \n𝐁 = 𝛍0(1 + 𝛘)𝐇 = 1.257 × 10−2  T    ,    𝐌 = 𝛘𝐇 = 1.81  A/m \n✍ المثال (6 :)احسب التمغنط الأعظمي (تمغنط الإشباع Ms )للحديد على فرض أنه يوجد سبين إلكترون واحد غير متزاوج في كل  \nذرة (nB  =1)، وبفرض أن الوزن الجزيئي للحديد (A = 56 g/mol )وكثافته (g/cm³ρ = 7.9  .) \n •الحل: حساب عدد الذرات في  واحدة  الحجم N ثم حساب تمغنط الإشباع Ms: \n𝐍 = 𝐍𝐀 · 𝛒 𝐀  = 8.5 × 1028 m−3   ⇒   𝐌𝐬 = 𝐧𝐁𝛍𝐁𝐍 = 7.9 × 105  A/m \n✍ المثال (7[ )صفحة 4 :]احسب تمغنط الإشباع (Ms ) وحقل تحريض الإشباع (Bs )للحديد النقي على فرض أنه يمتلك أربعة \nإلكترونات غير متزاوجة في الطبقة (3d )متراصفة باتجاه الحقل،  ويتبلور ببنية مكعبة متمركزة الجسم (BCC )ثابت شبكتها \nالبلورية (a = 0.287 nm.) \n •الحل: في البنية BCC يكون عدد ذرات الخلية (2  ذرة) وحجمها (a³) ، ولدينا (nB  =4 )إلكترونات غير متزاوجة: \n𝐌𝐬 = 𝐧𝐁𝛍𝐁𝐍 = 4 × 9.27 × 10−24 × 2\n(0.287 × 10−9) 3 = 3.15 × 106  A/m \n▪ حساب حقل  تحريض الإشباع Bs: \n𝐁𝐬 = 𝛍0 · 𝐌𝐬 = 3.96  T \n✍ المثال (8[ )صفحة 4 :]احسب عدد ماغنتونات بور لكل ذرة  (nB )عندما يكون تمغنط الإشباع للحديد المتبلور ببنية مكعبة \nمتمركزة الجسم (BCC )مساويا ً لـ (Ms  =1.7  ×⁶10 A/m )وثابت الشبكة البلورية (a = 2.8 Å .) \n •الحل: نعوض في قانون تمغنط الإشباع مع  تحويل  ثابت الشبكة (a = 2.8 × 10⁻¹⁰ m :) \n𝐧𝐁 = 𝐌𝐬 𝛍𝐁 · 𝐍 = 1.7 × 106 9.27 × 10−24 × 2\n(2.8 × 10−10) 3\n  ⇒  𝐧𝐁 = 2\n\n--- صفحة 6 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 6 من 22 \n◆ سابعا ً: خلاصة مقارنة الأنماط المغناطيسية وأسئلة الدورات (صفحة 4 يسار) \n• شدة الأثر المغناطيسي: تمتلك  المغناطيسية العكسية تأثيرا ً ضعيفا ً جداً، وكذلك المغناطيسية الطردية لها أثر ضعيف، بينما تُعد \nالمغناطيسية الحديدية تأثيرا ً قويا ً جدا ً ينشأ عندما تتراصف العزوم المغناطيسية بنفسها تلقائيا ً في الاتجاه نفسه. \n• المساهمة الأساسية في المغناطيسية (سؤال دورة): تأتي المساهمة الأساسية في المغناطيسية من سبينات الإلكترونات التكافؤية غير \nالمتزاوجة. \n• اتجاه العزم المغناطيسي: في المواد عكسية المغنطة يكون العزم المغناطيسي موجها ً عكس اتجاه الحقل المغناطيسي المطبق، بينما في \nالمواد ذات المغناطيسية الطردية يكون العزم المغناطيسي متراصفا ً باتجاه الحقل. \n• المغناطيسية الحديدية المضادة (Antiferromagnetism :)تكون العزوم المغناطيسية المتجاورة فيها متساوية بالقيمة \nومتعاكسة بالاتجاه، وبالتالي يحدث إلغاء كامل للعزوم. \n• المغناطيسية الفريّتية (Ferrimagnetism  :)تكون العزوم المغناطيسية المتجاورة متعاكسة  ولكنها غير متساوية بالقيمة، \nوبالتالي لا يحدث إلغاء كامل للعزوم. \n• أثر درجة الحرارة الحرجة: فوق درجة حرارة حرجة معينة يختفي التميز بين الأنماط المغناطيسية المختلفة وتصبح جميع المواد \nطردية المغنطة. \n المحاضرة الثانية: المغناطيسية في الأجسام الصلبة، تردد  لارمور، والمغناطيسية العكسية  \n◆ أولاً: منشأ المغناطيسية في الأجسام  الصلبة وقانون لينز \n• مصادر المغناطيسية في الجسم  الصلب (سؤال دورة): تنشأ المغناطيسية في الأجسام الصلبة بسبب  الحركات المدارية والسبينية \nللإلكترونات، بالإضافة إلى سبينات النوى. \n• العوامل المحددة لطبيعة التمغنط (سؤال دورة): تعتمد طبيعة التمغنط الناتجة على عدد إلكترونات التكافؤ غير المتزاوجة الموجودة \nفي ذرات الجسم الصلب، وعلى التوجهات النسبية للعزوم المغناطيسية  المتجاورة. \n• انحجاب المغناطيسية العكسية: بما أن  المغناطيسية الطردية والحديدية أقوى بكثير من المغناطيسية العكسية، فإن المغناطيسية العكسية \nتكون مخبأة (محجوبة) عند وجود  أي  ٍّ منهما. \n• تفسير المغناطيسية العكسية وفق قانون لينز: عند تطبيق حقل مغناطيسي خارجي على مادة عكسية المغنطة (مثل البزموت Bi أو \nالفضة Ag)، يتم تحريض عزم ثنائي قطب مغناطيسي في اتجاه معاكس للحقل المطبق استنادا ً إلى قانون لينز. \n◆ ثانيا ً: الحركة الدائرية للإلكترون، تردد لارمور، والطواعية العكسية  \n• قوة التجاذب المركزية (F₀ :)يتحرك الإلكترون في مساره الدائري حول النواة بتأثير قوة التجاذب المركزية F₀، وترتبط القوة \nF₀ بالتردد الزاوي المداري (ω )بالعلاقة (حيث v² = r² ω²:) \n •أثر الحقل المغناطيسي وتردد لارمور (مهم): عند تطبيق حقل مغناطيسي B عمودي على مستوى مدار الذرة، تؤثر قوة مغناطيسية \nإضافية على الإلكترون إما بجهة القوة المركزية F₀ أو بعكسها، مما يحدث تغيرا ً في التردد الزاوي يُعرف بـ «تردد لارمور \n(Δω»)، وينشأ عنه تغير في العزم المغناطيسي المداري (Δμ )يكون دائما ً معاكسا ً لجهة الحقل المطبق B : \n𝐅0 = 𝐦𝐯2 𝐫  = 𝐦𝐫𝛚2    ,    Δ𝛚 = − 𝐞 · 𝐁 2𝐦     ,    Δ𝛍 = − 𝐞2𝐁 4𝐦𝐫2 \n(قوة التجاذب المركزية، علاقة تردد لارمور، وتغير العزم  المداري) \n• طواعية المواد عكسية المغنطة  (مهم جدا ً): العزم المغناطيسي الدائم لذرة عكسية المغنطة معدوم، وتُعطى الطواعية المغناطيسية \nللمواد عكسية المغنطة بالعلاقة :\n\n--- صفحة 7 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 7 من 22 \n𝛘 = − 𝐧 · 𝐙 · 𝐞2 · 𝛍0 · 𝛒2\n6 𝐦  \n(قانون الطواعية المغناطيسية العكسية — ρ̄² متوسط مربع بُعد الإلكترون عن النواة (m²)) \n •خصائص الطواعية العكسية (χ :)(1 )تكون قيمتها سالبة دوماً، (2 )مستقلة عن شدة الحقل المغناطيسي المطبق، (3 )مستقلة \nعن درجة الحرارة. \n• ملاحظات هامة حول المواد عكسية المغنطة والغازات النادرة: الإلكترونات التي تشكل طبقة مغلقة في الذرة لا تمتلك عزما ً صافيا ً. \nوتتميز الغازات النادرة بثلاث صفات: (1 )أحادية الذرة، (2 )تمتلك بنيات إلكترونية مغلقة، (3 )عكسية المغنطة. كما أن أغلب \nالمواد العضوية عكسية المغنطة، ولكن لا تكون كل الغازات عكسية المغنطة، ولا تكون كل الأجسام الصلبة الأيونية أو التساهمية \nعكسية المغنطة. \n✍ مثال تطبيقي (الأرغون الصلب  Ar - صفحة 5 :)احسب طواعية الأرغون الصلب (Ar )إذا علمت أن العدد الذري للأرغون (Z \n =18)، وتركيز الإلكترونات/الذرات فيه عند الدرجة (4 K )هو (n = 2.66 × 10²⁸ m⁻³)، ومتوسط بُعد الإلكترون \nعن النواة (ρ = 0.62 Å  .)ثم احسب قيمة التمغنط للأرغون بوجود حقل تحريض (B = 2 T .) \n •الحل: حساب الطواعية المغناطيسية العكسية χ  للأرغون ثم حساب التمغنط M : \n𝛘 = − 𝐧𝐙𝐞2𝛍0𝛒2\n6𝐦  = −1.08 × 10−5    ,    𝐌 = |𝛘| · 𝐁 𝛍0  = 17.2  A/m \n \nالشكل التوضيحي (2 :)آلية تردد لارمور وتحريض العزم  المعاكس للحقل في المواد عكسية المغنطة. \n المحاضرة الثالثة: المغناطيسية الطردية  ونظرية لانجفان  وقانونا كوري وكوري-فايس \n◆ أولاً: خصائص المغناطيسية الطردية والنظرية الكلاسيكية (لانجفان) \n• شروط حدوث المغناطيسية الطردية: تحدث في الذرات والأيونات  والجزيئات التي تمتلك عزوما ً مغناطيسية دائمة، وتكون طبقاتها \nالإلكترونية غير مكتملة. \n• سلوك العزوم في غياب الحقل وبوجوده: في غياب الحقل المغناطيسي تكون هذه العزوم الذرية موجهة عشوائيا ً ويلغي بعضها بعضا ً \nبحيث لا ينتج  أي عزم مغناطيسي صاف ٍ وتكون مغنطة المادة معدومة (M = 0 .)وعند تطبيق حقل مغناطيسي خارجي، تتوجه هذه \nالعزوم بنفسها جزئيا ً في اتجاه الحقل المطبق مما ينتج عنه تمغنط صاف ٍ صغير مواز ٍ للحقل المطبق.\n\n--- صفحة 8 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 8 من 22 \n •طواعية المواد الطردية (هام): في المغناطيسية الطردية نحصل  على تراصف جزئي فقط باتجاه الحقل، ولذلك تمتلك المواد طردية \nالمغنطة طواعية مغناطيسية (χ  )صغيرة وموجبة وتابعة لدرجة الحرارة؛ فعندما تزداد درجة الحرارة  يزداد تأثير العشوائية الناتج  عن \nالإثارة الحرارية ولذلك تنقص الطواعية المغناطيسية. \n• فرضيات نظرية لانجفان الكلاسيكية: بحسب لانجفان، تتألف المادة طردية المغنطة من ذرات أو جزيئات يمتلك كل ٌّ منها العزم \nالمغناطيسي الصافي نفسه (μ .)ويتناسب عدد العزوم ⟨dn⟩ مع عنصر المساحة ⟨dA⟩، وفي حالة التوازن الحراري عند درجة \nالحرارة (T )يكون احتمال امتلاك الذرة لطاقة كامنة (Ep )متناسبا ً مع معامل بولتزمان . \n• العزم الأعظمي وتابع لانجفان L(a) :يتوافق العزم الأعظمي مع التراصف التام لجميع المغانط الذرية الموازية للحقل (حالة إشباع \nكامل). وعندما تكون المعلمة (a )صغيرة (أصغر من 1/2)، فإن تابع لانجفان L(a) كدالة لـ (a )يمثل خطا ً مستقيما ً ميله \n(1/3.) \n •النتيجتان الأساسيتان لنظرية لانجفان: (1 )يحدث الإشباع المغناطيسي عندما تكون (a ) كبيرة، أي عند تطبيق حقول مغناطيسية \nعالية ودرجات حرارة منخفضة. (2 )عندما تكون (a )صغيرة، فإن التمغنط M يتغير خطيا ً مع الحقل H . \n◆ ثانيا ً: مقارنة نظرية لانجفان مع نظرية كوري-فايس والحقل الجزيئي (صفحة 6) \n •التأثير المتبادل في نظرية لانجفان (سؤال دورة ): تفترض نظرية لانجفان في المغناطيسية الطردية  أن الحوامل الفردية للعزم \nالمغناطيسي لا تتبادل التأثير مع بعضها البعض، بل تتأثر فقط بالحقل  المطبق والإثارة الحرارية. \n• التأثير المتبادل في نظرية كوري-فايس والحقل الجزيئي: يأخذ قانون كوري-فايس بعين الاعتبار التأثير المتبادل بين العزوم الذرية \nأو العنصرية عبر مفهوم «الحقل الجزيئي (Hm  =Mγ  »)الذي يتناسب طردا ً مع التمغنط: \n𝛘 = 𝐧𝛍0𝛍2\n3𝐤𝐁𝐓  = 𝐂 𝐓    ,    𝛘 = 𝐌 𝐇    ,    𝛘 = 𝐂 𝐓 − 𝛉   (𝐂 = 𝐧𝛍0𝛍2 3𝐤𝐁  , 𝛉 = 𝐂𝛄) \n(قوانين كوري  وكوري-فايس وثابت كوري (هامة في كل دورة)) \n• أثر درجة حرارة كوري θ على إشارة الطواعية (هام - سؤال دورة): وفق علاقة كوري-فايس: تحت درجة حرارة كوري (T \n< θ )تصبح الطواعية المغناطيسية χ سالبة فتتحول المادة حسابيا ً من طردية المغنطة إلى عكسية المغنطة؛ أما فوق درجة حرارة \nكوري (T > θ )فتكون الطواعية المغناطيسية χ موجبة وتكون المادة طردية المغنطة. وبالنسبة للمواد التي تخضع لقانون كوري \nالصرف يكون (θ = γ = 0.) \n •المدلول الفيزيائي لإشارة θ (مهم جدا ً): تشير القيم الموجبة لـ (θ > 0 )إلى أن الحقل الجزيئي يساعد الحقل المطبق ويجعل \nالعزوم المغناطيسية العنصرية تتراصف مع الحقل H مما يسعى لزيادة الطواعية χ .بينما تشير القيم السالبة لـ (θ < 0 )إلى أن \nالحقل الجزيئي يعاكس الحقل المطبق ويسعى لإنقاص الطواعية χ . \n •المواد ذات التمغنط التلقائي (سؤال دورة ): المواد التي تمتلك عزما ً مغناطيسيا ً صافيا ً وتمغنطا ً تلقائيا ً بغياب الحقل هي المواد ذات \nالمغنطة الحديدية والمواد الفريّتية.\n\n--- صفحة 9 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 9 من 22 \n \nالشكل التوضيحي (3 :)منحني الإشباع للانجفان L(a) ومخطط مقلوب الطواعية (1/χ )لقوانين كوري وكوري -فايس. \n \nخريطة مفاهيم  (2 )للحفظ السريع: دلالات إشارة (θ )في قانون كوري-فايس ومقارنة درجتي حرارة كوري (Tc )ونيل (TN.) \n المحاضرة الرابعة: مغناطيسية الغاز الإلكتروني الحر والنظرية الكوانتية للمغناطيسية  \n◆ أولاً: مغناطيسية الإلكترونات الحرة (بارامغناطيسية باولي) \n• إحصاء الإلكترونات وكثافة الحالات: الإلكترونات عبارة عن جسيمات سبينها (1/2 )تخضع إلى: (1 )مبدأ الاستبعاد لباولي، \nو(2 )إحصاء فيرمي-ديراك. وعند استخدام توزع فيرمي-ديراك يُعطى عدد الإلكترونات في الفاصل الطاقي بين E و(E + dE )\nبالعلاقة: \n𝐍(𝐄)𝐝𝐄 = π 2(8 𝐦𝐋2 𝐡2 )\n3\n2\n𝐄\n1\n2𝐝𝐄 \n(عدد الإلكترونات في الفاصل الطاقي dE وفق توزع فيرمي-ديراك)\n\n--- صفحة 10 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 10 من 22 \n •توزع الإلكترونات في غياب الحقل المغناطيسي: نلاحظ أن كل السويات الطاقية تحت سوية فيرمي تكون مشغولة، بينما السويات \nالأعلى من سوية فيرمي تكون فارغة. ويمكن فقط لإلكترونين بسبينات متعاكسة أن يشغلا السوية الطاقية نفسها، مما يعني أن  عدد \nالإلكترونات ذات السبين نحو الأعلى تحت طاقة فيرمي يساوي عدد الإلكترونات ذات السبين نحو الأسفل. \n• تأثير الحقل المغناطيسي وانشطار الطاقة: يغير الحقل المغناطيسي كثافة الحالات للغاز الإلكتروني الحر، فبعض الإلكترونات في \nالحالات الطاقية ذات السبينات غير الموازية للحقل المطبق تنتقل إلى الحالات ذات السبينات الموازية للحقل عن طريق قلب السبينات. \nفالإلكترون الذي سبينه مع اتجاه الحقل تنخفض طاقته بالمقدار (μ₀μB H)، والذي سبينه بعكس الحقل تزداد طاقته ليصبح فرق الطاقة  \n(μ₀μ2B H .) \n •العزم الصافي واستقلال الطواعية عن الحرارة: يسبب انتقال إلكترون من النمط الأول للسبين للنمط الآخر توزعا ً غير متساو ٍ \nللسبينات ويكسب الذرة عزما ً مغناطيسيا ً صافيا ً (يساوي عدد العزوم  الموازية للحقل مطروحا ً منه عدد العزوم المعاكسة مضروبا ً بعزم \nكل إلكترون)، وتكون قيمة الطواعية مستقلة عن درجة الحرارة. \n◆ ثانيا ً: النظرية الكوانتية (الكمومية) للمغناطيسية وعامل  لاندي (g ) \n •تكميم اتجاهات العزوم: يُلاحظ أن العزوم المغناطيسية لا يمكن أن  تتراصف عشوائيا ً لأنها تتبع  الاتجاه الناتج عن اتحاد العزوم \nالسبينية والمدارية؛ فبينما تفترض النظرية الكلاسيكية أن العزم يدور بشكل حر ويسلك أي اتجاه، تؤكد النظرية الكوانتية أن عزم ثنائي \nالقطب (⃗μ  )ومركبته (μz )لا يمكن أن يأخذا قيما ً عشوائية. \n• عامل الجيرومغناطيسية (عامل  لاندي g )والعزم الفعال: تكون قيمة عامل الجيرومغناطيسية (g = 2 )عندما يكون العزم الزاوي \nالصافي ناتجا ً عن سبين الإلكترون فقط (L = 0)، وتساوي الواحد  (g = 1 ) عندما يكون ناتجا ً عن الحركة المدارية فقط (S = \n0)، وتتراوح قيم g لأغلب الذرات بين 1 و2 .وعند درجات الحرارة العادية والحقول العادية يكون المقدار (mJ μg B B)/(kB \nT) ≪ 1، بينما عند درجات الحرارة المنخفضة والحقول القوية لا يكون أصغر من الواحد: \n𝛍⃗   = − 𝐠𝛍𝐁𝐉⃗   ,   𝐠 = 1 + 𝐉(𝐉+1) + 𝐒(𝐒+1) − 𝐋(𝐋+1) 2 𝐉(𝐉+1)    ,   𝛍eff = 𝐠√𝐉(𝐉+1)𝛍𝐁 \n(علاقة العزم  الكوانتي، قانون عامل لاندي g، والعزم  الفعال لماغنتون بور) \n \nالشكل التوضيحي (4 :)انشطار عصابات السبين في بارامغناطيسية باولي وقوانين النظرية الكوانتية وعامل لاندي.\n\n--- صفحة 11 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 11 من 22 \n المحاضرة الخامسة: قواعد  هوند  (Hund's Rules )وحساب الحالة المغناطيسية الدنيا للشوارد \n◆ أولاً: قواعد  هوند والترميز الطيفي للحالة الدنيا (هام  في كل دورة) \n• قانون الطواعية بدلالة B والإشباع: تُعطى الطواعية بالعلاقة χ = (μ₀M)/B، وفي حالة الإشباع المغناطيسي تصبح كل ثنائيات \nالأقطاب متراصفة باتجاه حقل التحريض المغناطيسي. وتكون عبارة لانجفان صحيحة من أجل ثنائيات الأقطاب التي تدور بكل \nالاتجاهات الممكنة، بينما وفق النظرية الكوانتية تكون مجموعة محددة فقط من الاتجاهات ممكنة. \n• المعادن الانتقالية ودرجة كوري (سؤال دورة): المعادن (Fe, Co, Ni )تكون حديدية المغنطة عند درجة حرارة الغرفة بينما \n(Cr, Mn )حديدية مضادة، وكل  المواد حديدية المغنطة تصبح طردية فوق درجة حرارة كوري (أحيانا ً ترد في الأسئلة باسم درجة \nحرارة ديباي). \nالكمية المطلوبة  الصيغة الرياضية (OMML ) ملاحظات التطبيق والترميز  \nحساب عدد الكم السبيني الكلي  (S ) 𝐒 = ∑ 𝐦𝐬 نجمع قيم ±(1/2 )للإلكترونات المفردة غير المتزاوجة فقط (كل  زوج متزاوج محصلته  صفر) \nحساب عدد الكم المداري  الكلي (L ) 𝐋 = |∑ 𝐦𝐥| \nنجمع ml لكل إلكترون. الأحرف المقابلة لقيم L: \n0(S), 1(P), 2(D), 3(F), 4(G), 5(H), \n6(I) \nحساب عدد الكم الزاوي الكلي  (J  )\n ورمز الحالة  \n𝐋𝐉 2𝐒+1 \n𝐉 = |𝐋 ∓ 𝐒| \nأقل من نصف مملوءة| :L−S  | ،  أكثر من نصف \nمملوءة| :L+S | ،  نصف مملوءة تماما ً: L=0 ⇒ \nJ=S \n \n◆ ثانيا ً: الأمثلة المحلولة على قواعد  هوند (صفحة 8) \n✍ المثال (1 :)شاردة السيريوم  Ce³⁺ (الطبقة 4f¹  :)أوجد الحالة المغناطيسية الدنيا لشاردة Ce³⁺ التي تمتلك إلكترونا ً مفردا ً \nواحدا ً في الطبقة (f4)، وأوجد عامل الجيرومغناطيسية (g )والعزم الفعال (μeff.) \n •الحل: بوجود إلكترون واحد في  المدار الأول  (ml  =3 )من المدارات السبعة للطبقة f4 (أقل من نصف مملوءة ): \n𝐒 = 1 2  ,  𝐋 = 3 (F)  ,  𝐉 = |𝐋 − 𝐒| = 3 − 1 2 = 5 2   ⇒   F5 2 2 \n▪ حساب عامل الجيرومغناطيسية g  والعزم الفعال μeff: \n𝐠 = 1 + 𝐉(𝐉+1)+𝐒(𝐒+1)−𝐋(𝐋+1) 2𝐉(𝐉+1)  = 6 7   ⇒   𝛍eff = 𝐠√𝐉(𝐉+1)𝛍𝐁 = 2.54 𝛍𝐁 \n✍ المثال (2 :)شاردة المنغنيز Mn²⁺  (الطبقة 3d⁵ :)أوجد الحالة المغناطيسية الدنيا لشاردة Mn²⁺ التي تمتلك خمسة \nإلكترونات في الطبقة (3d )النصف مملوءة بالضبط. \n• الحل: المدارات  الخمسة للطبقة d3  هي (ml  =2 ,1 ,0 ,-1 ,-2 )وفي كل مدار  إلكترون مفرد  واحد: \n𝐒 = 5 2  ,  𝐋 = ∑𝐦𝐥 = 2+1+0−1−2 = 0 (S)  ,  𝐉 = 𝐒 = 5 2   ⇒   S5 2 6\n\n--- صفحة 12 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 12 من 22 \n✍ المثال (3 :)شاردة التربيوم Tb³⁺ (الطبقة 4f⁸  :)أوجد الحالة المغناطيسية الدنيا للشاردة Tb³⁺ التي تمتلك ثمانية إلكترونات \nفي الطبقة (f4)، واحسب كلاً من g وμeff . \n •الحل: يزدوج الإلكترون الثامن  في المدار (ml + =3 )وتبقى 6 إلكترونات مفردة (والطبقة أكثر من  نصف مملوءة ): \n𝐒 = 3  ,  𝐋 = 3 (F)  ,  𝐉 = |𝐋 + 𝐒| = 6   ⇒   F6 7   ,   𝐠 = 1.5   ,   𝛍eff = 9.72 𝛍𝐁 \n \nالشكل التوضيحي (5 :)التمثيل الصندوقي للمدارات وتطبيق قواعد هوند  للشوارد الثلاث (Ce³⁺, Mn²⁺, Tb³⁺ .) \n  المحاضرتان السادسة والسابعة: المواد  الحديدية (نظرية فايس)، الحديدية المضادة  (نيل)، والمواد  \nالفريّتية  \n◆ أولاً: المواد حديدية المغنطة وفرضيتا فايس والتحول الطوري (صفحة 9) \n •تعريف المواد الحديدية والعناصر الممثلة لها (مهم): هي المواد التي تمتلك قيمة محددة للتمغنط حتى في غياب الحقل المغناطيسي \nالخارجي، حيث يعمل التأثير المتبادل بين أي ثنائيي قطب على تراصفهما باتجاه بعضهما البعض. فالحديد والكوبالت والنيكل مواد \nحديدية المغنطة عند درجة حرارة منخفضة بشكل كافٍ، وتحت درجة  حرارة الغرفة (أو عند درجات الحرارة المنخفضة جدا ً) تكون \nكل العناصر الترابية النادرة (Gd, Tb )حديدية المغنطة، أما عند درجات الحرارة العالية جدا ً فتصبح كل المعادن الانتقالية والعناصر \nالترابية النادرة طردية المغنطة. \n• الخواص السبعة للمواد حديدية  المغنطة: (1 )تمتلك عزم ثنائي قطب دائم، (2 )تكون كل ثنائيات الأقطاب متراصفة بشكل مواز ٍ \nلبعضها البعض بسبب التأثير المتبادل، (3 )تبدي مغنطة حتى في غياب الحقل المطبق، (4 )تفقد المغنطة ببطء خلال التسخين، (5 )\nتتألف من عدد من  المناطق الصغيرة الممغنطة تلقائياً، (6 )تحت درجة حرارة كوري تبقى حديدية المغنطة، (7 )طواعيتها \nالمغناطيسية كبيرة جدا ً وموجبة. \n• فرضيتا فايس (Weiss  )لتفسير المغناطيسية الحديدية: تقوم نظرية فايس على فكرتين: (1 )التمغنط التلقائي: يؤثر الحقل \nالجزيئي تحت درجة حرارة كوري  وفوقها ويكون قويا ً جدا ً بحيث يمغنط المادة للإشباع ذاتيا ً حتى بغياب الحقل المطبق. (2 )التقسيم \nإلى مناطق: يتم تقسيم المادة في الحالة غير الممغنطة إلى مناطق صغيرة كل منها ممغنط تلقائيا ً إلى قيمة الإشباع (Ms)، وتكون كل \nمنطقتين متجاورتين ممغنطتين باتجاهين متعاكسين فينعدم التمغنط الصافي، وعند تطبيق حقول عالية يدور التمغنط بالتوازي مع الحقل \nوتشبع المادة. \n• السلوك حول درجة حرارة كوري (Tc )والتحول الطوري (أسئلة دورات): تمتلك المواد الحديدية تمغنطا ً تلقائيا ً غير معدوم من T  \n =0 K حتى T = Tc (حيث T/Tc  =1)، بينما عندما T ≥ Tc يكون التمغنط التلقائي معدوما ً (M = 0 )وتحدث عشوائية\n\n--- صفحة 13 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 13 من 22 \nكاملة في اتجاه العزوم الذرية بغياب الحقل المطبق فتعود المادة طردية المغنطة. وفي غياب الحقل يكون الانتقال الطوري عند T = \nTc من حديدي المغنطة إلى طردي  المغنطة من المرتبة الثانية (وليس  خطيا ً). \n◆ ثانيا ً: المغناطيسية الحديدية المضادة والمواد الفريّتية (صفحتا 10 و11) \n •المواد ذات المغنطة الحديدية المضادة والشبكتان الفرعيتان: يسعى التأثير المتبادل فيها إلى تراصف العزوم باتجاهات متعاكسة \nومتساوية بالقيمة فيكون التمغنط الصافي معدوما ً (M = 0 .)وتحوي الشبكة البلورية شبكتين فرعيتين : المجموعة الأولى ممغنطة \nتلقائيا ً تحت درجة حرارة حرجة تُدعى «درجة حرارة نيل (TN»)، والمجموعة الثانية ممغنطة تلقائيا ً بالكمية نفسها في الاتجاه \nالمعاكس. \n• السلوك الحراري للطواعية والحقل الجزيئي في الحديدية المضادة (هام): فوق TN تكون المغنطة غير مرتبة (طردية ) وتخضع \nلقانون كوري-فايس مع قيمة سالبة  لـ θ (تقاطع سالب عند 1/χ = 0)، حيث يكون الحقل الجزيئي Hm معاكسا ً للحقل المطبق Ha \nويسعى لإنقاص كل  ٍّ من MA وMB .وتحت TN تكون المغنطة مرتبة (حديدية مضادة) وتكون كل شبكة فرعية ممغنطة للإشباع حتى \nنصل لترتيب متعاكس تام عند 0 K .وعند خفض الحرارة تزداد الطواعية χ حتى تصل لقيمتها العظمى عند TN ثم تتناقص بعدها  \n(وتُجرى القياسات عند حرارة منخفضة لأن TN أقل من حرارة الغرفة). \n• المواد الفريّتية (الفريمغناطيسية) (هام): تتراصف العزوم فيها بشكل متعاكس لكنها غير متساوية بالقيمة فلا تلغي بعضها تماماً، \nمما ينتج تمغنطا ً تلقائيا ً صافيا ً صغيرا ً يستمر حتى عند درجة حرارة الغرفة، وتعطي قيمة كبيرة للتمغنط  بتطبيق حقل صغير، ويختفي \nتمغنطها التلقائي فوق درجة حرارة  نيل (TN )حيث تصبح طردية المغنطة. \n \nالشكل التوضيحي (6 :)المقارنة البصرية الشاملة للأنماط المغناطيسية الخمسة ومناطق فايس وسلوك الطواعية حول درجة نيل. \n◆ ثالثا ً: الجدول المقارن الشامل للأنماط المغناطيسية الخمسة (صفحة 12 )وبنك أسئلة الدورات  (صفحتا 11 \nو13) \nوجه المقارنة  مواد طردية المغنطة  مواد عكسية المغنطة  مواد حديدية المغنطة  \nالطواعية  المغناطيسية  (χ ) موجبة وصغيرة، وتابعة لدرجة  الحرارة  سالبة  وصغيرة،  ولا تتعلق  بالحقل أو بدرجة الحرارة  موجبة وكبيرة جداً،  ولا تنطبق العلاقة  الخطية بين M⃗  وH⃗ \n اتجاه التمغنط M⃗  \nوالسماحية μm \n⃗M  بنفس اتجاه الحقل μ|    ⃗Hm \n >μ₀ \nM⃗ بعكس اتجاه  الحقل  H⃗  |  \nμm  <μ₀ \nتبقى ممغنطة بغياب الحقل    |μm \n≫ μ₀\n\n--- صفحة 14 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 14 من 22 \nوجه المقارنة  مواد طردية المغنطة  مواد عكسية المغنطة  مواد حديدية المغنطة  \nشدة التأثير وتراصف العزوم  \nتأثير ضعيف؛  تراصف جزئي باتجاه \nالحقل، ويتغير M خطيا ً مع H  عند \na  صغيرة \nتأثير ضعيف جداً؛  العزم موجه \nعكس الحقل المطبق،  والعزم  الدائم \nمعدوم (μ = 0 ) \nتأثير قوي جداً؛  تتراصف  العزوم \nبنفسها في  الاتجاه  نفسه  بالتأثير \nالمتبادل  \nأثر الحرارة  وأمثلة المواد  \nفوق TN  تصبح المضادة  طردية . \nأمثلة: أملاح العناصر الانتقالية \nوالترابية النادرة  \nمستقلة عن الحرارة. أمثلة: الغازات \nالنادرة  (He, Ne)، (Na⁺, \nCl⁻)، (C, Si, Ge) ، العضوية  \nتصبح طردية  فوق  درجة كوري \n(Tc .)أمثلة: Fe, Co, Ni, \nGd, Tb \n \nوجه المقارنة  مواد ذات مغناطيسية حديدية مضادة  مواد فريّتية (فريمغناطيسية ) \nالطواعية  وتراصف  العزوم  طواعيتها  صغيرة  وموجبة؛  العزوم المتجاورة متساوية  ومتعاكسة فيحدث إلغاء  كامل للعزوم  تعطي تمغنطا ً كبيرا ً لحقل صغير؛  العزوم متعاكسة ولكن من نوعين غير متساويين فلا تلغي بعضها تماما ً \nالتمغنط  التلقائي والسلوك  فوق \nTN \nلا تمتلك تمغنطا ً تلقائيا ً صافيا ً (M = 0 )لاإ بحقل \nقوي؛  وفوق TN تصبح طردية (كوري-فايس  مع θ  \nسالبة) \nتبدي تمغنطا ً تلقائيا ً صافيا ً صغيرا ً حتى عند درجة \nالغرفة (هام)؛  ويختفي فوق TN فتصبح طردية  \n \nالعبارة الامتحانية الواردة في  الدورات (صفحتا 11  و13)  الحكم التصحيح والتعليل العلمي الدقيق  \nالعزم المغناطيسي للذرة  عكسية المغنطة  يكون  سالبا ً. خطأ  العزم المغناطيسي  الذري الصافي يكون معدوما ً (μ = 0 ) ، أما الطواعية χ  فهي السالبة. \nعند T < Tc يحدث في المواد حديدية المغنطة عشوائية كاملة  \nفي اتجاه  العزوم  الذرية  بغياب الحقل. خطأ  تحدث العشوائية الكاملة  فوق  درجة حرارة كوري (عند T > Tc.) \n المواد التي لها  عزم  مغناطيسي  صاف ٍ وتمغنط تلقائي هي  المواد  \nالحديدية  والحديدية  المضادة. خطأ  هي المواد ذات المغنطة  الحديدية  والمواد الفريّتية (الفريمغناطيسية). \nيُعتبر الأرغون (Ar )مادة طردية المغنطة . خطأ  الأرغون غاز نادر ذو طبقات مغلقة فهو مادة عكسية المغنطة. \nالعزم المغناطيسي معدوم في المواد الحديدية المضادة  لأن  \nالعزوم  في  الشبكات  الفرعية تتراصف  عكس الحقل. خطأ  لأن العزوم في  الشبكات الفرعية تتراصف  باتجاه معاكس لبعضها البعض . \nتحت درجة حرارة كوري تصبح المواد طردية المغنطة  حديدية  \nالمغنطة. خطأ  تصبح عكسية المغنطة  حسابيا ً في معادلة كوري-فايس (χ < 0  عند T < θ .) \nيُفسَّر اكتساب الذرة  لعزم  مغناطيسي حسب  نظرية  باولي  بأن  \nجزءا ً كبيرا ً من الإلكترونات  قرب  فيرمي تقلب سبيناتها. خطأ  جزء صغير فقط من الإلكترونات القريبة من سوية فيرمي يقلب سبيناته ليوازي الحقل. \nتفقد المواد  الفريّتية تمغنطها التلقائي فوق  درجة  حرارة  كوري . خطأ  تفقد المواد  الفريّتية تمغنطها فوق درجة حرارة نيل (TN.) \n عندما تزداد درجة  الحرارة للمواد الحديدية المضادة فإن  \nالطواعية  تنقص حتى درجة نيل  ومن  ثم تزداد. خطأ  الطواعية المغناطيسية  تزداد برفع  الحرارة حتى تبلغ ذروتها  عند درجة نيل  TN ومن ثم  تنقص. \nتتعادل العزوم المغناطيسية للإلكترونات المفردة بعضها البعض \nفي المواد  عكسية المغنطة . خطأ  تلغي العزوم المغناطيسية للإلكترونات  المتزاوجة  بعضها  البعض (لا توجد إلكترونات مفردة).\n\n--- صفحة 15 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 15 من 22 \nالعبارة الامتحانية الواردة في  الدورات (صفحتا 11  و13)  الحكم التصحيح والتعليل العلمي الدقيق  \nدرجة حرارة نيل  هي الدرجة التي تصبح فوقها  المواد  حديدية  \nالمغنطة  طردية المغنطة برفع  حرارتها . خطأ  درجة نيل  هي  التي  تصبح فوقها المواد الحديدية  المضادة (أو الفريّتية) طردية  المغنطة. \nعندما  تكون  θ  في قانون كوري -فايس سالبة  فإن الحقل  \nالجزيئي يعاكس  الحقل المطبق ويسعى لزيادة الطواعية  χ .  خطأ يسعى لإنقاص الطواعية المغناطيسية χ. \n عندما لا يوجد  تأثير متبادل  بين العزوم الذرية فإن  قانون  كوري \nيُختزل إلى قانون كوري -فايس. خطأ  تخضع المواد لقانون كوري-فايس  عند  أخذ التأثير المتبادل  بعين الاعتبار،  وبإهماله  تخضع لقانون كوري. \nتتنبأ نظرية الحقل  الجزيئي في  الحديدية أنه عند T < Tc \nتعطي الاستجابة  ارتفاعا ً للمغنطة التلقائية بغياب الحقل. صح عبارة صحيحة  حصرا ً في المواد حديدية المغنطة تحت  درجة حرارة كوري Tc . \nيُعبَّر عن التأثير المتبادل  في  الطردية بدلالة الحقل  الجزيئي،  \nويُخرَّب  التراصف  برفع درجة  حرارتها. صح عبارتان صحيحتان؛  وتحت درجة  نيل  تصبح المواد  ذات  التفاعل المضاد حديدية مضادة. \n \n \nخريطة مفاهيم  (3 )للحفظ السريع« :احذر في الامتحان »!— مقارنة بصرية لأهم  مصائد أسئلة الدورات في المغناطيسية. \n المحاضرتان  الثامنة والتاسعة: الناقلية الفائقة، أثر  مايسنر، النمطان I وII، وكثافة التيار الحرج  \n◆ أولاً: خصائص الناقل الفائق وأثر مايسنر والنمطين الأول والثاني  \n• درجة حرارة الانتقال (Tc )وانعدام المقاومة: في الناقل الفائق تهبط المقاومة الكهربائية فجأة إلى الصفر عند درجة حرارة حرجة \nTc تُدعى درجة حرارة الانتقال (أو التحول ). والمقاومة لا تكون منخفضة جدا ً فحسب وإنما تكون معدومة تماما ً (R = 0)، ويتحقق \nطور الناقل الفائق تحت Tc وBc . \n •العناصر والمركبات في الناقلية  الفائقة : تمنع الحقول المغناطيسية القوية في العناصر الحديدية (حديد، كوبالت، نيكل) تحولها لنواقل \nفائقة. وقد لا يكون العنصر بمفرده ناقلاً فائقا ً لكن عند خلطه مع عناصر أخرى يمكن أن يصبح ناقلاً فائقاً، ولا يكون أي عنصر من \nالعناصر المكونة للمركبات الأيونية ناقلاً فائقا ً عند  الضغط النظامي. \n• أثر مايسنر-أوشينفلد وميزتا الناقل الفائق: يُعرَّف أثر مايسنر بأنه طرد الحقل المغناطيسي من داخل الناقل الفائق عند انتقاله من \nالحالة العادية إلى الحالة فائقة الناقلية، حيث لا يتغير الحقل المغناطيسي بداخل الناقل الفائق مع الزمن ويكون الحقل الكهربائي معدوما ً\n\n--- صفحة 16 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 16 من 22 \n(E = 0 لأن R = 0 .) وميزتا الناقل الفائق هما: (1 )مقاومة معدومة (ناقلية لا نهائية)، و(2 )طرد خطوط الحقل المغناطيسي \n(B = 0)؛ فبينما يبقى الحقل ΦB = B/A ثابتا ً في الموصل المثالي، يطرد الناقل الفائق الحقل تماما ً تحت درجة حرارة التحول Tc \n(وليس كوري) بفعل تيارات سطحية، ويسلك سلوك مغناطيس عكسي مثالي (χ = −1.) \n •خصائص النمط الأول (Type I - اللين): يبقى الحقل B معدوما ً داخل العينة حتى يصل لقيمة  حرجة Bc (T )أو Hc (T  )\nتكون معدومة عند Tc وأعظمية عند 0 K، وتقلل من التيار الأعظمي المار. وعندما يزيد الحقل المطبق عن Bc(0 )لا يصبح المعدن  \nناقلاً فائقا ً أبدا ً عند أي درجة حرارة. ولأن قيمة Bc في النمط I منخفضة جدا ً فإن الحقول المتولدة بواسطة تيارات معتدلة تخرب حالته \nالفائقة، ولذلك لا يُستخدم في تصنيع المغانط ذات الحقول العالية. \n• خصائص النمط الثاني (Type II - القاسي): يمتلك حقلين حرجين (Bc1 و Bc2( :)1 )تحت الحقل الحرج الأخفض Bc1 \nتتصرف العينة كمغناطيس عكسي مثالي (طور مايسنر التام، M = −H)، (2 )بين Bc1 وBc2 تصبح العينة في الحالة الدوامة (أو \nالمختلطة ) حيث تمتلك مقاومة معدومة ولكن يخترقها التدفق جزئيا ً على شكل شعيرات دوامية يزداد عددها بازدياد الحقل الخارجي \nويتناقص التمغنط الوسطي (3) ،⟩M⟨ فوق الحقل الحرج الأعلى Bc2 يحدث اختراق كامل وتسلك سلوك ناقل عادي. وتُستخدم نواقل \nالنمط II في تصنيع المغانط فائقة الناقلية عالية الحقول (بينما يصعب لمغانط النواة الحديدية تجاوز 2 T .) \n★ تنبيه امتحاني هام جدا ً (صفحة 15 :)النمط الأول  يمتلك حقلاً حرجا ً واحدا ً فقط هو (Bc) ، بينما النمط الثاني يمتلك حقلين حرجين \nهما (Bc1 و Bc2)؛ فعندما يذكر السؤال  Bc1  مع النمط الأول تكون العبارة خاطئة فورا ً! كما أن  المناطق الدوامة في  النمط II  تتكون بين \nBc1 وBc2، وأثر مايسنر التام يستمر حتى Hc1، بينما تستمر المقاومة المعدومة حتى Hc2. \n𝐁𝐜(𝐓) = 𝐁𝐜(0)[1 − (𝐓 𝐓𝐜 ) 2 ]    ,    𝐉𝐜(𝐓) = 𝐉𝐜(0)[1 − 𝐓 𝐓𝐜 ] \n(تابعية الحقل المغناطيسي الحرج (أو Hc )وكثافة التيار الحرج لدرجة الحرارة) \n• عوامل فقدان الناقلية الفائقة والخواص الترموديناميكية (صفحتا 15 و16 :)تُفقد الناقلية الفائقة إما: (1 )بتسخينها فوق Tc، أو \n(2 )بزيادة الحقل المغناطيسي فوق Hc، أو (3 )بزيادة التيار المار فوق كثافة التيار الحرجة Jc .وبوجود حقل مغناطيسي تكون \nالأنتروبية في الحالة العادية أكبر منها في الحالة الفائقة، وتكون الحالة  الفائقة أكثر ترتيبا ً وذات طاقة حرة لغيبس أخفض من الحالة \nالعادية حتى الحقل الحرج Hc، وتتساوى الطاقات الحرة عند H = Hc، وتنعدم الحرارة الكامنة عند  درجة حرارة الانتقال (Q = 0 \nعند T = Tc و Hc  =0:) \n𝐆 = 𝐔 − 𝐓𝐒 − 𝛍0𝐇𝐌     |     At  𝐓 = 𝐓𝐜 , 𝐇𝐜 = 0  ⇒  𝐐 = 0 \n(معادلة الطاقة الحرة لغيبس وانعدام  الحرارة الكامنة عند درجة حرارة الانتقال) \n✍ المثال (1 :)الحقل الحرج والتيار الأعظمي في سلك الرصاص (صفحة 15 :)يتم تبريد سلك من الرصاص نصف قطره (r = 3 \nmm )إلى الدرجة (T = 4.2 K .)أوجد: (1 )الحقل الحرج عند هذه الدرجة علما ً أن (Tc  =7.193 K )و(Bc(0 = )\n0.0803 (2) ،T) التيار الأعظمي Ic الذي يسري في السلك ويبقى ناقلاً فائقا ً. \n• الحل: 1 )حساب الحقل المغناطيسي الحرج Bc عند الدرجة  4.2 K : \n𝐁𝐜(4.2) = 0.0803 × [1 − ( 4.2 7.193) 2 ] = 0.0529  T \n▪ 2 )حساب التيار الأعظمي (الحرج Ic:) \n𝐁 = 𝛍0𝐈 2π𝐫   ⇒   𝐈𝐜 = 2π 𝐫 𝐁𝐜 𝛍0  = 794  A\n\n--- صفحة 17 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 17 من 22 \n✍ المثال (2 :)حساب Hc للرصاص عند 5 K (صفحة 15 :)احسب الحقل الحرج للرصاص عند الدرجة (5 K )إذا علمت أن \n(Tc  =7.26 K )و(Hc(0 = )8  ×⁵10 A/m) ، واكتب علاقة Jc. \n •الحل: نعوض في قانون الحقل  الحرج بواحدة (A/m :) \n𝐇𝐜(5) = 8 × 105 × [1 − ( 5 7.26) 2 ] = 4.2 × 105  A/m \n \nالشكل التوضيحي (7 :)منحنيات المقاومة والحقل الحرج، أثر مايسنر، ومقارنة النمطين الأول والثاني للناقل الفائق. \n \nخريطة مفاهيم  (4 )للحفظ السريع: المقارنة الشاملة بين النمط الأول (I  )والنمط الثاني (II )والخواص الترموديناميكية.\n\n--- صفحة 18 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 18 من 22 \n  المحاضرتان العاشرة والحادية عشرة : المجال المحظور، تأثير النظير، معادلتا لندن، عمق الاختراق، \nوطول الترابط \n◆ أولاً: المجال المحظور، تأثير النظير، ونموذج المائعين (صفحتا 16 و17) \n •المجال المحظور والانتقال ثنائي المرتبة (سؤال دورة): يفصل  المجال المحظور في الناقل الفائق  الحالات الأرضية الفائقة عن \nالحالات المثارة العادية، ولا يترافق التيار الكهربائي في الحالة الفائقة بتيار حراري، وعند درجات الحرارة المنخفضة جدا ً تتناقص \nالمساهمة الإلكترونية في السعة الحرارية أسيا ً. ويتميز الانتقال ثنائي المرتبة بعدم وجود حرارة كامنة عند الانتقال وبانقطاع في السعة \nالحرارية عند نقطة الانتقال. \n• مقارنة المجال المحظور بين أنصاف النواقل والنواقل الفائقة: يظهر المجال المحظور في أنصاف النواقل أو العوازل نتيجة للكمون \nالدوري للشبكة ويعتمد بشكل ضعيف فقط على درجة الحرارة؛ بينما يكون المجال الطاقي المحظور في  النواقل الفائقة ملاصقا ً لطاقة \nفيرمي وينزاح نحو الأعلى مع الكمون الكيميائي بزيادة عدد الإلكترونات، ويبدي تابعية قوية لدرجة الحرارة حيث يصبح أضيق مع \nزيادة درجة الحرارة ويختفي تماما ً عند Tc. \n •تأثير النظير ونموذج المائعين ومعادلتا لندن: تنقص Tc  مع زيادة كتلة نظير العنصر نفسه (تتناسب مع مقلوب الجذر التربيعي \nللكتلة الذرية M⁻¹/² كما تتناسب الترددات الشبكية) مما يثبت وجوب أخذ التأثيرات المتبادلة (إلكترون - شبكة) بعين الاعتبار. وفي \nنموذج المائعين تتغير نسبة الإلكترونات العادية nn والفائقة ns مع الحرارة، حيث لا تحمل ns أية أنتروبية وتجري بدون مقاومة، \nوفوق Tc تكون جميع الإلكترونات عادية وعند 0 K تكون كلها فائقة الناقلية. وتربط معادلة لندن الأولى كثافة التيار بالحقل الكهربائي \n(يمر تيار ثابت بغياب E)، بينما  تربط الثانية كثافة التيار بالحقل المغناطيسي: \n𝐌𝛂𝐓𝐜 = const   ⇒   𝐓𝐜 = 1 √𝐌    (𝛂 = 1 2 for Hg) \n(قانون تأثير النظير — تتناسب  الترددات الشبكية وTc مع ¹/²⁻M ) \n◆ ثانيا ً: عمق اختراق لندن (λL )وطول الترابط (ξ ( )صفحة 18) \n •معادلة لندن وعمق الاختراق وطول الترابط: عند تطبيق حقل مغناطيسي منتظم يصبح التحريض المغناطيسي غير منتظم في الجانب \nفائق الناقلية للسطح البيني ويتناقص وفق عمق اختراق لندن λL (T)، وعندما تقترب T من Tc تصبح λL غير محدودة فيخترق الحقل \nالعينة بالكامل وتصبح عادية. وفي الحلقة فائقة الناقلية يُطرد التدفق من مادة السلك بسبب التيارات السطحية المستمرة للأبد، وإذا بُر ِّدت \nالحلقة تحت Tc قبل تطبيق الحقل يُطرد التدفق من كامل الحلقة بما فيها الثقب. وتُعد نسبة عمق الاختراق إلى طول الترابط (λ/ξ  )\nبارامترا ً مميزا ً مستقلاً عن  الحرارة: فعندما يكون (ξ > λ )يكون الناقل من النمط الأول (المعادن النقية)، وعندما يكون المسار الحر \nالوسطي قصيرا ً يكون (λ > ξ،  أي λ/ξ > 1 )ويكون الناقل من النمط الثاني: \n∇2𝐁 = 1\n𝛌𝐋 2𝐁   ,   𝐧𝐬 = 𝐧0[1 − (𝐓 𝐓𝐜 ) 4 ]   ,   𝛌𝐋(𝐓) = 𝛌𝐋(0)\n√1 − (𝐓 𝐓𝐜 ) 4\n \n(معادلة لندن التفاضلية، كثافة الإلكترونات الفائقة، وعمق اختراق لندن)\n\n--- صفحة 19 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 19 من 22 \n✍ مثال تطبيقي: حساب عمق الاختراق للرصاص عند 4 K (صفحة 18 :)احسب عمق اختراق الحقل المغناطيسي للرصاص عند \n(T = 4 K )بفرض أن (λL (0 = )40 nm )ودرجة الحرارة الحرجة (Tc  =7.193  K.) \n •الحل: نعوض مباشرة في صيغة  عمق اختراق لندن : \n𝛌𝐋(4) = 𝛌𝐋(0)\n√1 − (𝐓 𝐓𝐜 ) 4\n = 40\n√1 − ( 4 7.193) 4\n = 42.06  nm \n \nالشكل التوضيحي (8 :)تناقص الحقل  وفق عمق اختراق لندن λL ، معيار (λ/ξ)، وتأثير النظير ونموذج المائعين. \n المحاضرتان  الثانية عشرة  والثالثة عشرة : تكميم التدفق، نظرية (BCS) ، نفق جوزيفسون، والنواقل \nالفائقة عالية  الحرارة \n◆ أولاً: تكميم  التدفق المغناطيسي، نظرية (BCS)، والنفق أحادي الجسيم  (صفحة 19) \n •تكميم التدفق وأزواج كوبر والمجال المحظور : يساوي التدفق المغناطيسي في حلقة فائقة عددا ً صحيحا ً من كمّات التدفق Φ₀ .\nوتتمثل السمة الرئيسية لنظرية (BCS )في أن إلكترونين يشكلان زوجا ً مرتبطا ً يُدعى «زوج كوبر »بفعل قوة تجاذبية ضعيفة ناتجة \nعن حركة الأيونات الموجبة (فونونات الشبكة)، ويمتلك إلكترونا الزوج عزوما ً وسبينات متعاكسة فيسلك الزوج كبوزون سبينه الكلي \nمعدوم، ولا يمكن تغيير سرعة زوج واحد دون تغيير سرعة كل الأزواج. ويمثل المجال الطاقي المحظور (Eg  =Δ2 )الطاقة \nالمطلوبة لكسر زوج كوبر: \n𝚽 = 𝐧𝐡 2𝐞 = 𝐧𝚽0   ,   𝐄𝐠(0) = 2Δ = 3.53 𝐤𝐁𝐓𝐜   ,   𝐄𝐠(𝐓) = 1.74 𝐄𝐠(0)[1 − 𝐓 𝐓𝐜 ]\n1\n2\n \n( تكميم التدفق (T·m²¹⁵ ⁻Φ₀ = 2.0679×10)، وفجوة الطاقة في نظرية BCS عند 0 K وقرب Tc) \nℏ𝛚𝐜 = 4 𝐤𝐁𝐓𝐜     ,     𝐕𝐭 = 𝐄𝐠 2𝐞 = Δ 𝐞     (𝐞𝐕 ≥ 0.5 𝐄𝐠) \n(التردد الحرج لامتصاص الإشعاع (في الأشعة تحت الحمراء البعيدة أو الميكروية) وكمون العتبة للنفق أحادي الجسيم )\n\n--- صفحة 20 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 20 من 22 \n✍ المثال (1 :)التردد الأصغري  وطول الموجة الأعظمي لامتصاص الفوتون في الرصاص (صفحة 19 :)أوجد التردد الأصغري \nللفوتون الذي يمكن أن يُمتص بواسطة الرصاص عند (T = 0 K )واللازم لتحطيم زوج كوبر علما ً أن (Eg  =2.73  ×10 ⁻³ \neV)، ثم أوجد طول الموجة الأعظمي للإشعاع الممتص. \n• الحل: نحول طاقة الفجوة  إلى الجول (Eg  =4.37  ×10⁻²² J )ثم نحسب التردد ν وطول الموجة  λ : \n𝛎 = 𝐄𝐠\n𝐡  = 4.37 × 10−22 6.626 × 10−34 = 6.6 × 1011  Hz    ,    𝛌 = 𝐜 𝛎 = 3 × 108 6.6 × 1011 = 0.45  mm \n✍ المثال (2 :)حساب المجال الطاقي Eg للرصاص من Tc (صفحة 19 :)احسب قيمة المجال الطاقي المحظور (Eg )للرصاص \nعند الصفر المطلق علما ً أن (Tc  =7.193 K .) \n •الحل: نعوض في علاقة BCS  عند الصفر المطلق: \n𝐄𝐠 = 3.53 𝐤𝐁𝐓𝐜 = 3.5 × 10−22  J = 2.19 × 10−3  eV \n◆ ثانيا ً: نفق جوزيفسون، السكويد (SQUID)، والنواقل عالية درجة الحرارة (صفحة 20) \n •أثرا جوزيفسون المستمر والمتناوب وجهاز السكويد: تتألف وصلة جوزيفسون من (ناقل فائق – عازل – ناقل فائق )، حيث تعبر \nأزواج كوبر بدون مقاومة فينشأ تيار مستمر بغياب الكمون، وتيار متناوب بتطبيق كمون مستمر V مع إصدار أو امتصاص فوتون \nتردده ν = 2eV/h .ويُدعى الجهاز الحاوي على وصلة جوزيفسون أو أكثر في حلقة بـ «السكويد (SQUID »)الذي يكشف \nتغيرات التدفق من مرتبة (10⁻⁵ Φ₀ أو 10⁻²⁰ )والحقول الضعيفة جدا ً من مرتبة (10⁻¹⁴ T )بدورية حقل للوصلات النموذجية \nحوالي (10⁻¹⁰ T :) \n𝐈𝐬 = 𝐈max sin(𝛟2 − 𝛟1) = 𝐈max sin𝛅   ,   𝐈 = 𝐈max sin(𝛅 + 2π𝛎𝐭)   ,   𝛎 = 2𝐞𝐕 𝐡  \n(قانونا أثر جوزيفسون للتيار المستمر وللتيار المتناوب وتردد الفوتون) \n• النواقل الفائقة عالية درجة الحرارة (سؤال دورة - حفظ): تأتي أهميتها من كون درجة انتقال المركب (YBa₂Cu₃O₇₋δ )\nتقع فوق غليان النيتروجين السائل، وتنشأ أهميتها من  4 عوامل: (1 )أكاسيد معدنية سهلة التصنيع نسبياً، (2 )تملك قيم  Tc وBc2 \n(من النمط II )عالية جداً، (3 )تمثل خصائصها وآلياتها تحديا ً للنظريين، (4 )لها أهمية تقنية كبيرة. وتزداد Tc فيها بإضافة المزيد \nمن طبقات أكسيد النحاس، ولا تبدي تأثير النظير مما  يقترح أنها لا تخضع لآلية BCS التقليدية. \n \nالشكل التوضيحي (9 :)أزواج كوبر في نظرية BCS ، وصلة جوزيفسون، جهاز السكويد (SQUID)، والنواقل  عالية الحرارة.\n\n--- صفحة 21 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 21 من 22 \n \nخريطة مفاهيم  (5 )للحفظ السريع: مقارنة النظريات الثلاث المفسرة للناقلية الفائقة (نموذج المائعين، معادلتا لندن،  ونظرية BCS .) \n \nخريطة مفاهيم  (6 )للحفظ السريع« :احذر في الامتحان »!— مصائد الدورات في الناقلية الفائقة ووصلة جوزيفسون. \n الملحق الشامل (صفحة 21 :)ملخص كافة قوانين  المسائل وخريطة المفاهيم الذهنية للمراجعة \nالسريعة \nالموضوع / اسم  القانون  الصيغة الرياضية الاحترافية (OMML ) ملاحظات الاستخدام في المسائل  \n1 .تابعية درجة  الحرارة الحرجة \nلكتلة  النظير 𝐌𝛂𝐓𝐜 = const   ⇒   𝐌1 𝛂𝐓c1 = 𝐌2 𝛂𝐓c2 لأغلب المعادن α قيمة محددة، وللزئبق α   =1/2 (عند إعطاء نظيرين) \n2 . كثافة التيار الحرج وتابعيتها  \nالحرارية  \n𝐉𝐜 = 𝐈𝐜 π𝐫2 \n𝐉𝐜(𝐓) = 𝐉𝐜(0)[1 − 𝐓 𝐓𝐜 ] \nوُث ِّقت أيضا ً في ص21 صيغة \nIc/(r²π2 ) والصيغة القياسية  في \nص18  هي Ic/(r²π )\n\n--- صفحة 22 ---\nفيزياء الجسم الصلب (2  |  )عبد الرحمن محمد — 0930182487    |المرجع الشامل والمصور للمحاضرات والمسائل  \nعبد الرحمن محمد — 0930182487      |صفحة 22 من 22 \nالموضوع / اسم  القانون  الصيغة الرياضية الاحترافية (OMML ) ملاحظات الاستخدام في المسائل  \n3 . التيار الحرج  Ic  ونصف القطر r \n بمعلومية Bc (بواحدة T ) \n𝐁𝐜 = 𝛍0𝐈𝐜 2π𝐫   ,   𝐈𝐜 = 2π𝐫𝐁𝐜 𝛍0  \n𝐫 = 𝛍0𝐈𝐜\n2π𝐁𝐜\n \n تُستخدم عندما يُعطى الحقل الحرج بواحدة \nالتسلا (T) \n4 . التيار الحرج  Ic  ونصف القطر r \n بمعلومية Hc ( بواحدة A/m ) \n𝐇𝐜 = 𝐈𝐜 2π𝐫   ,   𝐈𝐜 = 2π𝐫𝐇𝐜 \n𝐫 = 𝐈𝐜\n2π𝐇𝐜\n \n تُستخدم عندما يُعطى الحقل الحرج بواحدة \n(A/m) \n5 .الحقل الكلي  المؤثر HT وقوانين \nالطواعية  (كوري وكوري -فايس) \n𝐇𝐓 = 𝐇 + 𝛄𝐌   ,   𝐓1𝛘1 = 𝐓2𝛘2 \n𝛘 = 𝐂 𝐓   ,   𝛘 = 𝐂 𝐓 − 𝛉   ,   𝛘 = 𝐂 𝐓 + 𝛉 \nطردية: C/T  |حديدية: C/(T−θ) \nأو C/(T−Tc | )مضادة: \nC/(T+θ) \n6 .تردد لارمور،  حساب  H  من B  \nوM، والتمغنط  في  قانون  كوري \nΔ𝛚 = −𝐞𝐁 2𝐦   ,   𝐇 = 𝐁 𝛍0  − 𝐌 \n𝐌 = 𝛘𝐇 = 𝐂 𝐓𝐇 = 𝐧𝛍0𝛍2 3𝐤𝐁𝐓 𝐇 \nتغير العزم المداري: Δμ = ½ \ne r²(Δω)    ، والسماحية: μm  =\nμ₀(1+χ) \n \n \nالشكل التوضيحي (10 :)خريطة المفاهيم  الذهنية الشاملة لحفظ كافة قوانين  المقرر وحل المسائل الامتحانية.";
+

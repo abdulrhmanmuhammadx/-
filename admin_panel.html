@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الأستاذ والمدير — المدرس عبد الرحمن محمد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #050912;
+      --bg-mid: #0a1222;
+      --glass: rgba(16, 25, 44, 0.76);
+      --glass-strong: rgba(13, 20, 36, 0.90);
+      --border: rgba(255, 255, 255, 0.12);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.15);
+      --text: #eef4fc;
+      --muted: #94a3b8;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.12), transparent 38%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(167,139,250,0.28));
+      border: 1px solid rgba(56,189,248,0.45);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--cyan);
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+    }
+    .pill.emerald { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(52,211,153,0.4); }
+    .pill.amber { color: var(--amber); background: var(--amber-soft); border-color: rgba(251,191,36,0.4); }
+    .pill.rose { color: var(--rose); background: var(--rose-soft); border-color: rgba(251,113,133,0.4); }
+    .pill.violet { color: var(--violet); background: var(--violet-soft); border-color: rgba(167,139,250,0.4); }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+    }
+    button:hover { background: rgba(255,255,255,0.12); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: rgba(56,189,248,0.55);
+      color: #fff;
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #38bdf8, #818cf8); }
+    .btn-emerald {
+      background: var(--emerald-soft);
+      border-color: rgba(52,211,153,0.45);
+      color: var(--emerald);
+    }
+    .btn-danger {
+      background: var(--rose-soft);
+      border-color: rgba(251,113,133,0.4);
+      color: var(--rose);
+    }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12px; border-radius: 10px; }
+
+    /* Auth Card */
+    .auth-wrap {
+      min-height: calc(100vh - 40px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .auth-card h2 { font-size: 21px; font-weight: 700; text-align: center; }
+    .auth-card p.sub { font-size: 13px; color: var(--muted); text-align: center; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1 0 auto;
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      padding: 10px 16px;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.20));
+      border-color: rgba(56,189,248,0.45);
+      color: #fff;
+    }
+
+    /* Inputs */
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: rgba(6, 11, 22, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 14px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+    textarea { resize: vertical; min-height: 76px; }
+    .field { margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .panel { padding: 18px; }
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* Inbox split layout */
+    .split {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 14px;
+      min-height: 540px;
+    }
+    @media (max-width: 860px) {
+      .split { grid-template-columns: 1fr; }
+    }
+    .list-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 560px;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+    .thread-item {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .thread-item:hover { background: rgba(255,255,255,0.08); }
+    .thread-item.active { border-color: var(--cyan); background: var(--cyan-soft); }
+    .thread-item.unread { border-color: rgba(251,191,36,0.6); }
+    .thread-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .thread-name { font-weight: 700; font-size: 14px; }
+    .thread-time { font-size: 11px; color: var(--muted); }
+    .thread-last { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Messages */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 540px;
+    }
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(4, 8, 17, 0.45);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      margin: 10px 0;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      align-self: flex-end;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .msg.teacher {
+      align-self: flex-start;
+      background: rgba(251,191,36,0.12);
+      border-color: rgba(251,191,36,0.35);
+    }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .msg.teacher .msg-meta { color: var(--amber); }
+    .msg-text { font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+    .msg-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted); }
+    .composer { display: flex; gap: 8px; align-items: center; }
+    .composer input { flex: 1; }
+    .quick-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+    .quick-chip {
+      font-size: 11.5px;
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border-color: rgba(52,211,153,0.4);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    /* Item rows */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .item-row .info { min-width: 0; flex: 1; }
+    .item-row .title { font-weight: 700; font-size: 14px; }
+    .item-row .meta { font-size: 12px; color: var(--muted); }
+
+    /* Thumbnail preview */
+    .thumb-preview {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      background: #060a14;
+      border: 1px solid rgba(56,189,248,0.28);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .thumb-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Lecture pills */
+    .pill-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--rose);
+      cursor: pointer;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: rgba(12, 20, 38, 0.96);
+      border: 1px solid rgba(56,189,248,0.5);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+    #toast.err { border-color: rgba(251,113,133,0.7); color: var(--rose); }
+    .empty { text-align: center; color: var(--muted); padding: 28px 14px; font-size: 13.5px; }
+    .divider { height: 1px; background: rgba(255,255,255,0.09); margin: 16px 0; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; text-align: left; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="glass auth-card">
+      <div class="brand" style="justify-content:center">
+        <div class="brand-badge">αP</div>
+        <div>
+          <h1>لوحة الأستاذ والمدير</h1>
+          <p>المدرس عبد الرحمن محمد — متصلة مباشرةً بـ Firebase</p>
+        </div>
+      </div>
+
+      <div id="fileProtocolNotice" class="hidden" style="background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.45);border-radius:14px;padding:12px;font-size:12.5px;color:var(--amber);line-height:1.7">
+        <strong>تنبيه:</strong> المتصفح يمنع تسجيل الدخول بحساب Google عند فتح الملف مباشرةً (<span class="mono">file://</span>). لتشغيله بدون استضافة، ضع ملف <span class="mono">start_admin.bat</span> في نفس المجلد مع <span class="mono">admin_panel.html</span> واضغط عليه مرتين — سيفتح تلقائياً على <span class="mono">http://localhost:8000/admin_panel.html</span>.
+      </div>
+
+      <button id="btnGoogleSignIn" class="btn-primary" style="width:100%;min-height:50px;font-size:15px">تسجيل الدخول بحساب Google</button>
+      <p id="authError" class="hint" style="color:var(--rose);text-align:center"></p>
+      <p class="hint" style="text-align:center">الحساب المصرح له فقط: <span class="mono">abdulrhmanmuhammadaii@gmail.com</span></p>
+    </div>
+  </div>
+
+  <!-- Main Unified Dashboard -->
+  <div id="appScreen" class="container hidden">
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="brand-badge">αP</div>
+        <div>
+          <h1>لوحة الأستاذ والمدير الموحّدة</h1>
+          <p id="adminEmailLabel">المدرس عبد الرحمن محمد</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="connPill" class="pill emerald">متصل بـ Firestore</span>
+        <span id="unreadBadge" class="pill amber hidden">رسائل جديدة: 0</span>
+        <button id="btnSignOut" class="btn-danger btn-sm">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <nav class="glass tabs" role="tablist">
+      <button class="tab-btn active" data-tab="inbox">📩 رسائل الطلاب</button>
+      <button class="tab-btn" data-tab="group">💬 المحادثة الجماعية</button>
+      <button class="tab-btn" data-tab="subjects">📚 المواد والمقررات</button>
+      <button class="tab-btn" data-tab="lectures">🎬 المحاضرات والتعليقات</button>
+      <button class="tab-btn" data-tab="config">⚙️ الإعدادات والخبر</button>
+    </nav>
+
+    <!-- Tab 1: Teacher Inbox -->
+    <section id="tab-inbox" class="glass panel">
+      <div class="section-title">
+        <span>صندوق رسائل الطلاب الخاصة</span>
+        <div style="display:flex;gap:6px">
+          <button id="filterAll" class="btn-sm btn-primary">الكل</button>
+          <button id="filterUnread" class="btn-sm">بانتظار الرد</button>
+        </div>
+      </div>
+      <div class="split">
+        <div id="threadsList" class="list-col">
+          <div class="empty">لا توجد محادثات بعد</div>
+        </div>
+        <div class="chat-box">
+          <div id="activeThreadHeader" class="item-row" style="margin-bottom:0">
+            <div class="info">
+              <div class="title">اختر محادثة طالب للرد</div>
+              <div class="meta">تظهر الردود باسم المدرس عبد الرحمن محمد</div>
+            </div>
+          </div>
+          <div id="directMessagesBox" class="messages-scroll">
+            <div class="empty">اختر طالباً من القائمة لعرض الرسائل</div>
+          </div>
+          <div class="quick-row">
+            <button class="quick-chip" data-reply="أحسنت، سؤال ممتاز!">أحسنت، سؤال ممتاز!</button>
+            <button class="quick-chip" data-reply="تأكد من الواحدة والإشارة في القانون.">تأكد من الواحدة والإشارة</button>
+            <button class="quick-chip" data-reply="راجع المحاضرة المرتبطة بهذا المفهوم وسأتابع معك.">راجع المحاضرة وسأتابع معك</button>
+          </div>
+          <form id="directReplyForm" class="composer">
+            <input id="directReplyInput" placeholder="اكتب ردك للطالب..." disabled />
+            <button id="directReplySend" class="btn-primary" type="submit" disabled>إرسال</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Group Chat Moderation -->
+    <section id="tab-group" class="glass panel hidden">
+      <div class="section-title">
+        <span>المحادثة الجماعية (إشراف ورد باسم الأستاذ)</span>
+        <span id="groupCount" class="pill">0 رسالة</span>
+      </div>
+      <div class="chat-box">
+        <div id="groupMessagesBox" class="messages-scroll">
+          <div class="empty">لا توجد رسائل جماعية بعد</div>
+        </div>
+        <form id="groupSendForm" class="composer">
+          <input id="groupMessageInput" placeholder="أرسل إعلاناً أو رداً للمجموعة بصفة الأستاذ..." />
+          <button class="btn-primary" type="submit">إرسال</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 3: Subjects -->
+    <section id="tab-subjects" class="glass panel hidden">
+      <div class="section-title"><span>إضافة مادة / مقرر جديد</span></div>
+      <form id="subjectForm">
+        <div class="grid-3">
+          <div class="field">
+            <label class="field-label" for="subYear">السنة الدراسية</label>
+            <select id="subYear">
+              <option value="y1">السنة الأولى</option>
+              <option value="y2">السنة الثانية</option>
+              <option value="y3" selected>السنة الثالثة</option>
+              <option value="y4">السنة الرابعة</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="subName">اسم المادة</label>
+            <input id="subName" required maxlength="100" placeholder="مثال: الكهرومغناطيسية (1)" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="subTeacher">اسم المدرّس</label>
+            <input id="subTeacher" maxlength="80" value="المدرس عبد الرحمن محمد" />
+          </div>
+        </div>
+        <button class="btn-primary" type="submit">+ إضافة المادة</button>
+      </form>
+
+      <div class="divider"></div>
+      <div class="section-title"><span>المواد المضافة من الإدارة</span><span id="customSubCount" class="pill">0</span></div>
+      <div id="customSubjectsList"></div>
+      <div class="divider"></div>
+      <div class="section-title"><span>المواد الأساسية المدمجة</span></div>
+      <div id="seedSubjectsList"></div>
+    </section>
+
+    <!-- Tab 4: Lectures & Comments -->
+    <section id="tab-lectures" class="glass panel hidden">
+      <div class="section-title"><span>اختيار محاضرة أو إضافة محاضرة جديدة</span></div>
+      <div id="lectureSelector" class="pill-scroll"></div>
+
+      <form id="lectureForm">
+        <div id="customLecMeta" class="grid-3 hidden">
+          <div class="field">
+            <label class="field-label" for="lecSubject">المادة</label>
+            <select id="lecSubject"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="lecTitle">عنوان المحاضرة</label>
+            <input id="lecTitle" maxlength="160" placeholder="عنوان المحاضرة" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="lecOrder">الترتيب</label>
+            <input id="lecOrder" type="number" min="1" max="500" value="1" />
+          </div>
+        </div>
+
+        <div id="seedLecTitleBar" class="item-row hidden">
+          <div class="info">
+            <div id="seedLecTitleText" class="title"></div>
+            <div class="meta">محاضرة أساسية — التعديلات تُحفظ في lectureOverrides</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;margin-top:8px">
+          <div>
+            <div id="thumbPreview" class="thumb-preview">لا توجد صورة مصغّرة</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <label class="btn btn-sm" style="cursor:pointer">
+                رفع صورة عبر ImgBB
+                <input id="lecThumbFile" type="file" accept="image/*" class="hidden" />
+              </label>
+              <a class="btn btn-sm btn-emerald" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" style="text-decoration:none">فتح Google Drive لرفع فيديو</a>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lecThumbUrl">رابط الصورة المصغّرة (HTTPS)</label>
+              <input id="lecThumbUrl" class="mono" placeholder="https://i.ibb.co/..." />
+            </div>
+            <div class="field">
+              <label class="field-label" for="lecDuration">المدة</label>
+              <input id="lecDuration" maxlength="40" placeholder="32:00" />
+            </div>
+          </div>
+
+          <div>
+            <div class="field">
+              <label class="field-label" for="lecDrive1080">Google Drive — 1080p (أساسي)</label>
+              <input id="lecDrive1080" class="mono" placeholder="https://drive.google.com/file/d/.../view" />
+              <div id="driveIdHint" class="hint mono" style="color:var(--emerald)"></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lecDrive720">Google Drive — 720p</label>
+              <input id="lecDrive720" class="mono" placeholder="اختياري" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="lecDrive480">Google Drive — 480p</label>
+                <input id="lecDrive480" class="mono" placeholder="اختياري" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="lecDrive360">Google Drive — 360p</label>
+                <input id="lecDrive360" class="mono" placeholder="اختياري" />
+              </div>
+            </div>
+            <div class="switch-row">
+              <span>قفل المحاضرة مؤقتاً عن الطلاب</span>
+              <input id="lecLocked" type="checkbox" />
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button id="btnSaveLecture" class="btn-primary" type="submit">حفظ المحاضرة</button>
+          <button id="btnDeleteLecture" class="btn-danger hidden" type="button">حذف المحاضرة</button>
+        </div>
+      </form>
+
+      <div id="commentsPanel">
+        <div class="divider"></div>
+        <div class="section-title">
+          <span>تعليقات المحاضرة المحدّدة</span>
+          <span id="commentsCount" class="pill">0</span>
+        </div>
+        <div id="lectureCommentsList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Course Config & Dynamic Island News -->
+    <section id="tab-config" class="glass panel hidden">
+      <div class="section-title"><span>خبر الشريط العلوي (Dynamic Island) والعدّ التنازلي</span></div>
+      <form id="configForm">
+        <div class="field">
+          <label class="field-label" for="cfgCaption">خبر الشريط العلوي (يظهر فوراً لجميع الطلاب)</label>
+          <textarea id="cfgCaption" maxlength="200" placeholder="مثال: تم رفع المحاضرة الجديدة — بالتوفيق!"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="cfgTitle">عنوان العدّ التنازلي</label>
+            <input id="cfgTitle" maxlength="120" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="cfgDays">عدد الأيام المتبقية للامتحان</label>
+            <input id="cfgDays" type="number" min="0" max="365" value="18" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="cfgBannerUrl">رابط صورة البانر (HTTPS - اختياري)</label>
+          <input id="cfgBannerUrl" class="mono" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label class="field-label" for="imgbbKeyInput">مفتاح ImgBB API Key (اختياري — لرفع الصور مباشرةً فقط)</label>
+          <input id="imgbbKeyInput" class="mono" type="password" placeholder="اختياري — يُحفظ في متصفحك فقط" autocomplete="off" />
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label class="btn" style="cursor:pointer">
+            رفع البانر عبر ImgBB
+            <input id="cfgBannerFile" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button class="btn-primary" type="submit">حفظ ونشر الإعدادات</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDoc,
+      onSnapshot, query, orderBy, limit, limitToLast, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const ADMIN_EMAIL = "abdulrhmanmuhammadaii@gmail.com";
+    const TEACHER_NAME = "المدرس عبد الرحمن محمد";
+    const DATABASE_ID = "ai-studio-android-022e779c-4bad-4084-a778-2b0e2ced2107";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyByoMvajDHcpkCjadO5WOo9gonOEQrGc0E",
+      authDomain: "solid-state-app.firebaseapp.com",
+      projectId: "solid-state-app",
+      storageBucket: "solid-state-app.firebasestorage.app",
+      messagingSenderId: "279820583692"
+    };
+    const LS_IMGBB_KEY = "solidstate_admin_imgbb_apikey";
+
+    const SEED_YEARS = {
+      y1: "السنة الأولى",
+      y2: "السنة الثانية",
+      y3: "السنة الثالثة",
+      y4: "السنة الرابعة"
+    };
+
+    const SEED_SUBJECTS = [
+      { id: "s_ss2", yearId: "y3", name: "فيزياء الجسم الصلب (2)", teacher: "عبد الرحمن محمد" },
+      { id: "s_qm", yearId: "y3", name: "ميكانيك الكم (2)", teacher: "قسم الفيزياء" }
+    ];
+
+    const SEED_LECTURES = [
+      { id: "l1", subjectId: "s_ss2", order: 1, title: "المحاضرة الأولى — الحركة الإلكترونية والعزوم المغناطيسية", duration: "28 دقيقة" },
+      { id: "l2", subjectId: "s_ss2", order: 2, title: "المحاضرة الثانية — تردد لارمور والمغناطيسية العكسية", duration: "34 دقيقة" },
+      { id: "l3", subjectId: "s_ss2", order: 3, title: "المحاضرة الثالثة — لانجفان وكوري وكوري-فايس", duration: "39 دقيقة" },
+      { id: "l4", subjectId: "s_ss2", order: 4, title: "المحاضرتان 6 و7 — فايس، نيل، والفريّتية", duration: "41 دقيقة" },
+      { id: "l5", subjectId: "s_ss2", order: 5, title: "المحاضرتان 8 و9 — الناقلية الفائقة وأثر مايسنر", duration: "45 دقيقة" },
+      { id: "l6", subjectId: "s_ss2", order: 6, title: "المحاضرتان 12 و13 — نظرية BCS ونفق جوزيفسون", duration: "38 دقيقة" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg, isErr = false) => {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show" + (isErr ? " err" : "");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.className = ""; }, 3000);
+    };
+    const esc = (str) => String(str ?? "").replace(/[&<>"']/g, (m) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]
+    ));
+    const safeHttps = (url) => {
+      const s = String(url ?? "").trim();
+      return s.startsWith("https://") ? s : "";
+    };
+    const fmtTime = (ts) => {
+      try {
+        const d = ts?.toDate?.();
+        if (!d) return "";
+        return d.toLocaleString("ar-SY", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      } catch { return ""; }
+    };
+    const extractDriveId = (raw) => {
+      const s = String(raw || "").trim();
+      const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]{15,60})/);
+      if (m1) return m1[1];
+      if (s.includes("drive.google.com") || s.includes("drive.usercontent.google.com")) {
+        const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{15,60})/);
+        if (m2) return m2[1];
+      }
+      if (/^[a-zA-Z0-9_-]{20,60}$/.test(s)) return s;
+      return "";
+    };
+    const randId = (prefix) => prefix + "_" + crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+
+    // State
+    let app, auth, db, unsubs = [];
+    let unsubDirect = null, unsubComments = null;
+    let currentUser = null;
+    let threads = [], showOnlyUnread = false, selectedThread = null;
+    let customSubjects = [], customLectures = [], lectureOverrides = {};
+    let isNewLectureMode = false, selectedLectureId = "l1";
+
+    // Pre-fill optional ImgBB key
+    $("imgbbKeyInput").value = localStorage.getItem(LS_IMGBB_KEY) || "";
+    $("imgbbKeyInput").addEventListener("input", () => {
+      const v = $("imgbbKeyInput").value.trim();
+      if (v) localStorage.setItem(LS_IMGBB_KEY, v);
+      else localStorage.removeItem(LS_IMGBB_KEY);
+    });
+
+    // Warn immediately if opened via file:// (Google Sign-In requires HTTP/HTTPS)
+    if (location.protocol === "file:") {
+      $("fileProtocolNotice").classList.remove("hidden");
+    }
+
+    function initFirebase() {
+      if (app) return;
+      app = initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(app);
+      db = getFirestore(app, DATABASE_ID);
+      onAuthStateChanged(auth, handleAuthChange);
+    }
+
+    async function handleAuthChange(user) {
+      unsubs.forEach((u) => u());
+      unsubs = [];
+      if (unsubDirect) { unsubDirect(); unsubDirect = null; }
+      if (unsubComments) { unsubComments(); unsubComments = null; }
+      currentUser = user;
+
+      if (!user) {
+        $("authScreen").classList.remove("hidden");
+        $("appScreen").classList.add("hidden");
+        return;
+      }
+
+      if ((user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase() || !user.emailVerified) {
+        $("authError").textContent = "هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.";
+        await signOut(auth);
+        return;
+      }
+
+      $("authError").textContent = "";
+      $("adminEmailLabel").textContent = user.email;
+      $("authScreen").classList.add("hidden");
+      $("appScreen").classList.remove("hidden");
+      startStreams();
+    }
+
+    initFirebase();
+
+    $("btnGoogleSignIn").addEventListener("click", async () => {
+      $("authError").textContent = "";
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        if (e?.code === "auth/operation-not-supported-in-this-environment" || location.protocol === "file:") {
+          $("authError").textContent = "لا يمكن تسجيل الدخول من مسار file:// — افتح الصفحة عبر localhost أو HTTPS.";
+        } else if (e?.code === "auth/unauthorized-domain") {
+          $("authError").textContent = "هذا النطاق غير مضاف في Firebase Authentication ← Authorized domains.";
+        } else {
+          $("authError").textContent = e?.message || "تعذر تسجيل الدخول.";
+        }
+      }
+    });
+
+    $("btnSignOut").addEventListener("click", () => auth && signOut(auth));
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["inbox", "group", "subjects", "lectures", "config"].forEach((t) => {
+          $("tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    // ImgBB upload helper
+    async function uploadImgBB(file, name) {
+      const key = localStorage.getItem(LS_IMGBB_KEY) || $("imgbbKeyInput").value.trim();
+      if (!key) throw new Error("أضف مفتاح ImgBB API Key من تبويب «الإعدادات والخبر» أولاً.");
+      const form = new FormData();
+      form.append("image", file);
+      form.append("name", name);
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(key)}`, { method: "POST", body: form });
+      const data = await res.json();
+      if (!data?.success || !data?.data?.url) throw new Error(data?.error?.message || "فشل رفع الصورة.");
+      return data.data.url.replace(/^http:\/\//, "https://");
+    }
+
+    // Firestore streams
+    function startStreams() {
+      // 1. Course config
+      unsubs.push(onSnapshot(doc(db, "courseConfig", "main"), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        $("cfgCaption").value = d.bannerCaption || "";
+        $("cfgTitle").value = d.countdownTitle || "الامتحانات النظرية — الفصل الثاني";
+        const diff = Math.max(0, (d.countdownTargetEpochMs || 0) - Date.now());
+        $("cfgDays").value = Math.floor(diff / 86400000);
+        $("cfgBannerUrl").value = d.bannerImageUrl || "";
+      }, (e) => toast("خطأ إعدادات: " + e.message, true)));
+
+      // 2. Teacher Threads
+      unsubs.push(onSnapshot(collection(db, "teacherThreads"), (snap) => {
+        threads = snap.docs
+          .map((d) => ({ studentId: d.id, ...d.data() }))
+          .sort((a, b) => (b.updatedAt?.toMillis?.() || 0) - (a.updatedAt?.toMillis?.() || 0));
+        const unread = threads.filter((t) => t.hasUnreadForTeacher).length;
+        $("unreadBadge").textContent = `رسائل جديدة: ${unread}`;
+        $("unreadBadge").classList.toggle("hidden", unread === 0);
+        renderThreads();
+      }, (e) => toast("خطأ صندوق الرسائل: " + e.message, true)));
+
+      // 3. Group Messages
+      const gq = query(collection(db, "groupMessages"), orderBy("createdAt", "asc"), limitToLast(100));
+      unsubs.push(onSnapshot(gq, (snap) => {
+        $("groupCount").textContent = `${snap.size} رسالة`;
+        const box = $("groupMessagesBox");
+        if (snap.empty) {
+          box.innerHTML = `<div class="empty">لا توجد رسائل جماعية بعد</div>`;
+          return;
+        }
+        box.innerHTML = snap.docs.map((docSnap) => {
+          const m = docSnap.data();
+          const cls = m.isTeacher ? "msg teacher" : "msg";
+          return `
+            <div class="${cls}">
+              <div class="msg-meta">
+                <span>${esc(m.senderName)}${m.isTeacher ? " • الأستاذ" : ""}</span>
+              </div>
+              <div class="msg-text">${esc(m.text)}</div>
+              <div class="msg-foot">
+                <span>${esc(fmtTime(m.createdAt))}</span>
+                <button class="btn-danger btn-sm" data-del-group="${esc(docSnap.id)}">حذف</button>
+              </div>
+            </div>`;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+        box.querySelectorAll("[data-del-group]").forEach((btn) => {
+          btn.onclick = async () => {
+            try {
+              await deleteDoc(doc(db, "groupMessages", btn.dataset.delGroup));
+              toast("تم حذف الرسالة");
+            } catch (e) { toast(e.message, true); }
+          };
+        });
+      }, (e) => toast("خطأ المحادثة الجماعية: " + e.message, true)));
+
+      // 4. Custom Subjects
+      unsubs.push(onSnapshot(collection(db, "customSubjects"), (snap) => {
+        customSubjects = snap.docs.map((d) => ({ subjectId: d.id, ...d.data() }));
+        renderSubjects();
+        renderLectureSubjectOptions();
+      }, (e) => toast("خطأ المواد: " + e.message, true)));
+
+      // 5. Custom Lectures
+      unsubs.push(onSnapshot(collection(db, "customLectures"), (snap) => {
+        customLectures = snap.docs.map((d) => ({ lectureId: d.id, ...d.data() })).sort((a, b) => (a.order || 0) - (b.order || 0));
+        renderLectureSelector();
+        loadSelectedLectureForm();
+      }, (e) => toast("خطأ المحاضرات: " + e.message, true)));
+
+      // 6. Lecture Overrides
+      unsubs.push(onSnapshot(collection(db, "lectureOverrides"), (snap) => {
+        lectureOverrides = {};
+        snap.docs.forEach((d) => { lectureOverrides[d.id] = d.data(); });
+        loadSelectedLectureForm();
+      }, (e) => toast("خطأ التعديلات: " + e.message, true)));
+    }
+
+    // Threads UI
+    $("filterAll").onclick = () => {
+      showOnlyUnread = false;
+      $("filterAll").classList.add("btn-primary");
+      $("filterUnread").classList.remove("btn-primary");
+      renderThreads();
+    };
+    $("filterUnread").onclick = () => {
+      showOnlyUnread = true;
+      $("filterUnread").classList.add("btn-primary");
+      $("filterAll").classList.remove("btn-primary");
+      renderThreads();
+    };
+
+    function renderThreads() {
+      const list = showOnlyUnread ? threads.filter((t) => t.hasUnreadForTeacher) : threads;
+      const box = $("threadsList");
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">${showOnlyUnread ? "تم الرد على جميع الأسئلة!" : "لا توجد رسائل خاصة بعد"}</div>`;
+        return;
+      }
+      box.innerHTML = list.map((t) => `
+        <div class="thread-item ${selectedThread?.studentId === t.studentId ? "active" : ""} ${t.hasUnreadForTeacher ? "unread" : ""}" data-thread="${esc(t.studentId)}">
+          <div class="thread-head">
+            <span class="thread-name">${esc(t.studentName)}</span>
+            <span class="thread-time">${esc(fmtTime(t.updatedAt))}</span>
+          </div>
+          <div class="thread-last">${t.lastSenderIsTeacher ? "أنت: " : ""}${esc(t.lastMessage)}</div>
+          ${t.hasUnreadForTeacher ? `<div><span class="pill rose" style="padding:2px 8px;font-size:10.5px">بانتظار ردك</span></div>` : ""}
+        </div>`).join("");
+      box.querySelectorAll("[data-thread]").forEach((el) => {
+        el.onclick = () => openThread(el.dataset.thread);
+      });
+    }
+
+    function openThread(studentId) {
+      const t = threads.find((x) => x.studentId === studentId);
+      if (!t) return;
+      selectedThread = t;
+      renderThreads();
+      $("activeThreadHeader").innerHTML = `
+        <div class="info">
+          <div class="title">${esc(t.studentName)}</div>
+          <div class="meta">محادثة خاصة — ترد باسم ${TEACHER_NAME}</div>
+        </div>`;
+      $("directReplyInput").disabled = false;
+      $("directReplySend").disabled = false;
+      if (unsubDirect) unsubDirect();
+      const q = query(collection(db, "teacherThreads", studentId, "messages"), orderBy("createdAt", "asc"), limitToLast(100));
+      unsubDirect = onSnapshot(q, (snap) => {
+        const box = $("directMessagesBox");
+        if (snap.empty) {
+          box.innerHTML = `<div class="empty">لا توجد رسائل في هذه المحادثة</div>`;
+          return;
+        }
+        box.innerHTML = snap.docs.map((docSnap) => {
+          const m = docSnap.data();
+          const cls = m.isTeacher ? "msg teacher" : "msg";
+          return `
+            <div class="${cls}">
+              <div class="msg-meta"><span>${esc(m.isTeacher ? TEACHER_NAME : t.studentName)}</span></div>
+              <div class="msg-text">${esc(m.text)}</div>
+              <div class="msg-foot">
+                <span>${esc(fmtTime(m.createdAt))}</span>
+                <button class="btn-danger btn-sm" data-del-dm="${esc(docSnap.id)}">حذف</button>
+              </div>
+            </div>`;
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+        box.querySelectorAll("[data-del-dm]").forEach((btn) => {
+          btn.onclick = async () => {
+            try {
+              await deleteDoc(doc(db, "teacherThreads", studentId, "messages", btn.dataset.delDm));
+              toast("تم حذف الرسالة");
+            } catch (e) { toast(e.message, true); }
+          };
+        });
+      });
+    }
+
+    document.querySelectorAll(".quick-chip").forEach((c) => {
+      c.onclick = () => {
+        if (!$("directReplyInput").disabled) $("directReplyInput").value = c.dataset.reply;
+      };
+    });
+
+    $("directReplyForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!selectedThread || !currentUser) return;
+      const text = $("directReplyInput").value.trim().slice(0, 1500);
+      if (!text) return;
+      const t = selectedThread;
+      try {
+        const msgId = randId("dm");
+        await setDoc(doc(db, "teacherThreads", t.studentId, "messages", msgId), {
+          senderId: currentUser.uid,
+          senderName: TEACHER_NAME,
+          isTeacher: true,
+          text,
+          createdAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, "teacherThreads", t.studentId), {
+          studentName: t.studentName,
+          ...(safeHttps(t.studentAvatarUrl) ? { studentAvatarUrl: safeHttps(t.studentAvatarUrl) } : {}),
+          lastMessage: text.slice(0, 300),
+          lastSenderIsTeacher: true,
+          hasUnreadForTeacher: false,
+          hasUnreadForStudent: true,
+          updatedAt: serverTimestamp()
+        });
+        $("directReplyInput").value = "";
+        toast("تم إرسال الرد");
+      } catch (err) { toast(err.message, true); }
+    };
+
+    $("groupSendForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const text = $("groupMessageInput").value.trim().slice(0, 1500);
+      if (!text) return;
+      try {
+        await setDoc(doc(db, "groupMessages", randId("gm")), {
+          senderId: currentUser.uid,
+          senderName: TEACHER_NAME,
+          isTeacher: true,
+          text,
+          createdAt: serverTimestamp()
+        });
+        $("groupMessageInput").value = "";
+        toast("تم نشر الرسالة");
+      } catch (err) { toast(err.message, true); }
+    };
+
+    // Subjects
+    function renderSubjects() {
+      $("customSubCount").textContent = customSubjects.length;
+      const cBox = $("customSubjectsList");
+      cBox.innerHTML = customSubjects.length
+        ? customSubjects.map((s) => `
+          <div class="item-row">
+            <div class="info">
+              <div class="title">${esc(s.name)}</div>
+              <div class="meta">${esc(SEED_YEARS[s.yearId] || s.yearId)} • ${esc(s.teacher)}</div>
+            </div>
+            <button class="btn-danger btn-sm" data-del-sub="${esc(s.subjectId)}">حذف</button>
+          </div>`).join("")
+        : `<div class="empty">لا توجد مواد مضافة بعد</div>`;
+      cBox.querySelectorAll("[data-del-sub]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm("هل تريد حذف هذه المادة؟")) return;
+          try {
+            await deleteDoc(doc(db, "customSubjects", btn.dataset.delSub));
+            toast("تم حذف المادة");
+          } catch (e) { toast(e.message, true); }
+        };
+      });
+
+      $("seedSubjectsList").innerHTML = SEED_SUBJECTS.map((s) => `
+        <div class="item-row">
+          <div class="info">
+            <div class="title">${esc(s.name)}</div>
+            <div class="meta">${esc(SEED_YEARS[s.yearId] || s.yearId)} • ${esc(s.teacher)}</div>
+          </div>
+          <span class="pill">أساسية</span>
+        </div>`).join("");
+    }
+
+    function renderLectureSubjectOptions() {
+      const merged = [...SEED_SUBJECTS, ...customSubjects.map((s) => ({ id: s.subjectId, name: s.name }))];
+      const sel = $("lecSubject");
+      const prev = sel.value;
+      sel.innerHTML = merged.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+      if (merged.some((s) => s.id === prev)) sel.value = prev;
+    }
+
+    $("subjectForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $("subName").value.trim().slice(0, 100);
+      if (!name) return;
+      const id = randId("sub");
+      try {
+        await setDoc(doc(db, "customSubjects", id), {
+          subjectId: id,
+          yearId: $("subYear").value,
+          name,
+          teacher: $("subTeacher").value.trim().slice(0, 80) || TEACHER_NAME,
+          updatedAt: serverTimestamp()
+        });
+        $("subName").value = "";
+        toast("تمت إضافة المادة");
+      } catch (err) { toast(err.message, true); }
+    };
+
+    // Lectures
+    function allLecturesMerged() {
+      return [...SEED_LECTURES, ...customLectures].sort((a, b) =>
+        (a.subjectId || "").localeCompare(b.subjectId || "") || (a.order || 0) - (b.order || 0)
+      );
+    }
+
+    function renderLectureSelector() {
+      const box = $("lectureSelector");
+      const list = allLecturesMerged();
+      box.innerHTML = `<button type="button" class="btn-sm ${isNewLectureMode ? "btn-emerald" : ""}" data-lec="__NEW__">+ محاضرة جديدة</button>` +
+        list.map((l) => `<button type="button" class="btn-sm ${!isNewLectureMode && selectedLectureId === l.id || (!isNewLectureMode && selectedLectureId === l.lectureId) ? "btn-primary" : ""}" data-lec="${esc(l.lectureId || l.id)}">${esc(l.order)}. ${esc((l.title || "").slice(0, 22))}</button>`).join("");
+      box.querySelectorAll("[data-lec]").forEach((btn) => {
+        btn.onclick = () => {
+          if (btn.dataset.lec === "__NEW__") {
+            isNewLectureMode = true;
+          } else {
+            isNewLectureMode = false;
+            selectedLectureId = btn.dataset.lec;
+          }
+          renderLectureSelector();
+          loadSelectedLectureForm();
+        };
+      });
+    }
+
+    function updateThumbPreview() {
+      const url = safeHttps($("lecThumbUrl").value);
+      $("thumbPreview").innerHTML = url ? `<img src="${esc(url)}" alt="Thumbnail" />` : "لا توجد صورة مصغّرة";
+    }
+    function updateDriveIdHint() {
+      const id = extractDriveId($("lecDrive1080").value);
+      $("driveIdHint").textContent = id ? `Drive File ID: ${id}` : "";
+    }
+    $("lecThumbUrl").addEventListener("input", updateThumbPreview);
+    $("lecDrive1080").addEventListener("input", updateDriveIdHint);
+
+    function loadSelectedLectureForm() {
+      const custom = customLectures.find((l) => (l.lectureId || l.id) === selectedLectureId);
+      const seed = SEED_LECTURES.find((l) => l.id === selectedLectureId);
+      const ov = lectureOverrides[selectedLectureId] || {};
+
+      $("customLecMeta").classList.toggle("hidden", !isNewLectureMode && !custom);
+      $("seedLecTitleBar").classList.toggle("hidden", isNewLectureMode || !!custom);
+      $("btnDeleteLecture").classList.toggle("hidden", isNewLectureMode || !custom);
+      $("commentsPanel").classList.toggle("hidden", isNewLectureMode);
+
+      if (isNewLectureMode) {
+        $("lecTitle").value = "";
+        $("lecOrder").value = allLecturesMerged().length + 1;
+        $("lecDuration").value = "30:00";
+        $("lecThumbUrl").value = "";
+        $("lecDrive1080").value = "";
+        $("lecDrive720").value = "";
+        $("lecDrive480").value = "";
+        $("lecDrive360").value = "";
+        $("lecLocked").checked = false;
+      } else if (custom) {
+        $("lecSubject").value = custom.subjectId || "s_ss2";
+        $("lecTitle").value = custom.title || "";
+        $("lecOrder").value = custom.order || 1;
+        $("lecDuration").value = custom.duration || "30:00";
+        $("lecThumbUrl").value = custom.thumbnailUrl || "";
+        $("lecDrive1080").value = custom.driveUrl || "";
+        $("lecDrive720").value = custom.driveUrl720 || "";
+        $("lecDrive480").value = custom.driveUrl480 || "";
+        $("lecDrive360").value = custom.driveUrl360 || "";
+        $("lecLocked").checked = !!custom.lockedByAdmin;
+      } else if (seed) {
+        $("seedLecTitleText").textContent = seed.title;
+        $("lecDuration").value = ov.durationOverride || "";
+        $("lecThumbUrl").value = ov.thumbnailUrl || "";
+        $("lecDrive1080").value = ov.videoUrl || "";
+        $("lecDrive720").value = ov.driveUrl720 || "";
+        $("lecDrive480").value = ov.driveUrl480 || "";
+        $("lecDrive360").value = ov.driveUrl360 || "";
+        $("lecLocked").checked = !!ov.lockedByAdmin;
+      }
+      updateThumbPreview();
+      updateDriveIdHint();
+      watchComments();
+    }
+
+    function watchComments() {
+      if (unsubComments) { unsubComments(); unsubComments = null; }
+      if (isNewLectureMode || !db || !selectedLectureId) return;
+      const q = query(collection(db, "lectureComments", selectedLectureId, "items"), orderBy("createdAt", "desc"), limit(100));
+      unsubComments = onSnapshot(q, (snap) => {
+        $("commentsCount").textContent = snap.size;
+        const box = $("lectureCommentsList");
+        if (snap.empty) {
+          box.innerHTML = `<div class="empty">لا توجد تعليقات على هذه المحاضرة</div>`;
+          return;
+        }
+        box.innerHTML = snap.docs.map((d) => {
+          const c = d.data();
+          return `
+            <div class="item-row">
+              <div class="info">
+                <div class="title">${esc(c.authorName)} ${c.authorIsTeacher ? '<span class="pill amber" style="padding:1px 7px;font-size:10px">الأستاذ</span>' : ""}</div>
+                <div class="meta" style="color:var(--text);margin-top:3px">${esc(c.text)}</div>
+                <div class="meta">${esc(fmtTime(c.createdAt))}</div>
+              </div>
+              <button class="btn-danger btn-sm" data-del-cmt="${esc(d.id)}">حذف</button>
+            </div>`;
+        }).join("");
+        box.querySelectorAll("[data-del-cmt]").forEach((btn) => {
+          btn.onclick = async () => {
+            try {
+              await deleteDoc(doc(db, "lectureComments", selectedLectureId, "items", btn.dataset.delCmt));
+              toast("تم حذف التعليق");
+            } catch (e) { toast(e.message, true); }
+          };
+        });
+      });
+    }
+
+    $("lecThumbFile").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        toast("جارٍ رفع الصورة عبر ImgBB...");
+        const url = await uploadImgBB(file, `thumb_${selectedLectureId}`);
+        $("lecThumbUrl").value = url;
+        updateThumbPreview();
+        toast("تم رفع الصورة — اضغط حفظ المحاضرة");
+      } catch (err) { toast(err.message, true); }
+      e.target.value = "";
+    };
+
+    $("cfgBannerFile").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        toast("جارٍ رفع البانر عبر ImgBB...");
+        $("cfgBannerUrl").value = await uploadImgBB(file, "home_banner");
+        toast("تم رفع البانر — اضغط حفظ ونشر الإعدادات");
+      } catch (err) { toast(err.message, true); }
+      e.target.value = "";
+    };
+
+    $("lectureForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const custom = customLectures.find((l) => (l.lectureId || l.id) === selectedLectureId);
+      const d1080 = $("lecDrive1080").value.trim().slice(0, 1000) || null;
+      const d720 = $("lecDrive720").value.trim().slice(0, 1000) || null;
+      const d480 = $("lecDrive480").value.trim().slice(0, 1000) || null;
+      const d360 = $("lecDrive360").value.trim().slice(0, 1000) || null;
+      const thumb = safeHttps($("lecThumbUrl").value) || null;
+      const dur = $("lecDuration").value.trim().slice(0, 40) || null;
+      const locked = $("lecLocked").checked;
+
+      try {
+        if (isNewLectureMode || custom) {
+          const title = $("lecTitle").value.trim().slice(0, 160);
+          if (!title) return toast("أدخل عنوان المحاضرة", true);
+          const id = isNewLectureMode ? randId("lec") : selectedLectureId;
+          const payload = {
+            lectureId: id,
+            subjectId: $("lecSubject").value,
+            order: Math.max(1, Math.min(500, parseInt($("lecOrder").value || "1", 10))),
+            title,
+            duration: dur || "30:00",
+            driveUrl: d1080,
+            driveUrl720: d720,
+            driveUrl480: d480,
+            driveUrl360: d360,
+            thumbnailUrl: thumb,
+            lockedByAdmin: locked,
+            updatedAt: serverTimestamp()
+          };
+          const ref = doc(db, "customLectures", id);
+          const exists = (await getDoc(ref)).exists();
+          if (!exists) {
+            Object.keys(payload).forEach((k) => payload[k] === null && delete payload[k]);
+            await setDoc(ref, payload);
+          } else {
+            const { lectureId, ...upd } = payload;
+            await updateDoc(ref, upd);
+          }
+          isNewLectureMode = false;
+          selectedLectureId = id;
+          toast("تم حفظ المحاضرة");
+        } else {
+          const ref = doc(db, "lectureOverrides", selectedLectureId);
+          const exists = (await getDoc(ref)).exists();
+          const payload = {
+            lectureId: selectedLectureId,
+            thumbnailUrl: thumb,
+            videoUrl: d1080,
+            driveUrl720: d720,
+            driveUrl480: d480,
+            driveUrl360: d360,
+            durationOverride: dur,
+            lockedByAdmin: locked,
+            updatedAt: serverTimestamp()
+          };
+          if (!exists) {
+            Object.keys(payload).forEach((k) => payload[k] === null && delete payload[k]);
+            await setDoc(ref, payload);
+          } else {
+            const { lectureId, ...upd } = payload;
+            await updateDoc(ref, upd);
+          }
+          toast("تم حفظ المحاضرة ونشرها للطلاب");
+        }
+      } catch (err) { toast(err.message, true); }
+    };
+
+    $("btnDeleteLecture").onclick = async () => {
+      if (!confirm("هل تريد حذف هذه المحاضرة؟")) return;
+      try {
+        await deleteDoc(doc(db, "customLectures", selectedLectureId));
+        selectedLectureId = "l1";
+        toast("تم حذف المحاضرة");
+      } catch (e) { toast(e.message, true); }
+    };
+
+    // Course Config
+    $("configForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const days = Math.max(0, Math.min(365, parseInt($("cfgDays").value || "18", 10)));
+      const targetMs = Date.now() + days * 86400000 + 3600000;
+      const payload = {
+        countdownTitle: $("cfgTitle").value.trim().slice(0, 120) || "الامتحانات النظرية — الفصل الثاني",
+        countdownTargetEpochMs: targetMs,
+        updatedAt: serverTimestamp()
+      };
+      const banner = safeHttps($("cfgBannerUrl").value);
+      const caption = $("cfgCaption").value.trim().slice(0, 200);
+      if (banner) payload.bannerImageUrl = banner;
+      if (caption) payload.bannerCaption = caption;
+      try {
+        await setDoc(doc(db, "courseConfig", "main"), payload);
+        toast("تم حفظ ونشر الإعدادات والخبر");
+      } catch (err) { toast(err.message, true); }
+    };
+
+    // Initial static renders
+    renderSubjects();
+    renderLectureSubjectOptions();
+    renderLectureSelector();
+  </script>
+</body>
+</html>

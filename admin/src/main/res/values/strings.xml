@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">لوحة الأستاذ عبد الرحمن</string>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-022e779c-4bad-4084-a778-2b0e2ced2107</string>
+    <string name="admin_email" translatable="false">abdulrhmanmuhammadaii@gmail.com</string>
+    <string name="google_sign_in">تسجيل الدخول بحساب Google</string>
+    <string name="sign_out">تسجيل الخروج</string>
+</resources>

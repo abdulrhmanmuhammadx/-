@@ -1,0 +1,353 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'abdulrhmanmuhammadaii@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStudentProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 120))
+        && (!('avatarUrl' in data) || data.avatarUrl == null || (data.avatarUrl is string && data.avatarUrl.size() <= 1000))
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLectureProgress(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.lectureId is string && data.lectureId.size() >= 1 && data.lectureId.size() <= 128
+        && data.completed is bool
+        && data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudentNote(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.body is string && data.body.size() <= 4000
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExamAlarm(data) {
+      return data.userId is string && data.userId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.whenLabel is string && data.whenLabel.size() >= 1 && data.whenLabel.size() <= 120
+        && data.triggerEpochMs is int && data.triggerEpochMs >= 0
+        && data.enabled is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCourseConfig(data) {
+      return data.countdownTitle is string && data.countdownTitle.size() >= 1 && data.countdownTitle.size() <= 120
+        && data.countdownTargetEpochMs is int && data.countdownTargetEpochMs >= 0
+        && (!('bannerImageUrl' in data) || data.bannerImageUrl == null || (data.bannerImageUrl is string && data.bannerImageUrl.size() <= 1000))
+        && (!('bannerCaption' in data) || data.bannerCaption == null || (data.bannerCaption is string && data.bannerCaption.size() <= 200))
+        && (!('cloudflareBaseUrl' in data) || data.cloudflareBaseUrl == null || (data.cloudflareBaseUrl is string && data.cloudflareBaseUrl.size() <= 300))
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomSubject(data) {
+      return data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128
+        && data.yearId is string && data.yearId.size() >= 1 && data.yearId.size() <= 40
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.teacher is string && data.teacher.size() >= 1 && data.teacher.size() <= 80
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomLecture(data) {
+      return data.lectureId is string && data.lectureId.size() >= 1 && data.lectureId.size() <= 128
+        && data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128
+        && data.order is int && data.order >= 1 && data.order <= 500
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.duration is string && data.duration.size() >= 1 && data.duration.size() <= 40
+        && (!('driveUrl' in data) || data.driveUrl == null || (data.driveUrl is string && data.driveUrl.size() <= 1000))
+        && (!('driveUrl720' in data) || data.driveUrl720 == null || (data.driveUrl720 is string && data.driveUrl720.size() <= 1000))
+        && (!('driveUrl480' in data) || data.driveUrl480 == null || (data.driveUrl480 is string && data.driveUrl480.size() <= 1000))
+        && (!('driveUrl360' in data) || data.driveUrl360 == null || (data.driveUrl360 is string && data.driveUrl360.size() <= 1000))
+        && (!('thumbnailUrl' in data) || data.thumbnailUrl == null || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 1000))
+        && data.lockedByAdmin is bool
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLectureOverride(data) {
+      return data.lectureId is string && data.lectureId.size() >= 1 && data.lectureId.size() <= 128
+        && (!('thumbnailUrl' in data) || data.thumbnailUrl == null || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 1000))
+        && (!('videoUrl' in data) || data.videoUrl == null || (data.videoUrl is string && data.videoUrl.size() <= 1000))
+        && (!('driveUrl720' in data) || data.driveUrl720 == null || (data.driveUrl720 is string && data.driveUrl720.size() <= 1000))
+        && (!('driveUrl480' in data) || data.driveUrl480 == null || (data.driveUrl480 is string && data.driveUrl480.size() <= 1000))
+        && (!('driveUrl360' in data) || data.driveUrl360 == null || (data.driveUrl360 is string && data.driveUrl360.size() <= 1000))
+        && (!('durationOverride' in data) || data.durationOverride == null || (data.durationOverride is string && data.durationOverride.size() <= 40))
+        && data.lockedByAdmin is bool
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLectureComment(data) {
+      return data.lectureId is string && data.lectureId.size() >= 1 && data.lectureId.size() <= 128
+        && data.authorId is string && data.authorId == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && (!('authorAvatarUrl' in data) || data.authorAvatarUrl == null || (data.authorAvatarUrl is string && data.authorAvatarUrl.size() <= 1000))
+        && data.authorIsTeacher is bool && data.authorIsTeacher == isAdmin()
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1000
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidGroupMessage(data) {
+      return data.senderId is string && data.senderId == request.auth.uid
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && (!('senderAvatarUrl' in data) || data.senderAvatarUrl == null || (data.senderAvatarUrl is string && data.senderAvatarUrl.size() <= 1000))
+        && data.isTeacher is bool && data.isTeacher == isAdmin()
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidTeacherThread(data, studentUid) {
+      return data.studentId is string && data.studentId == studentUid
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80
+        && (!('studentAvatarUrl' in data) || data.studentAvatarUrl == null || (data.studentAvatarUrl is string && data.studentAvatarUrl.size() <= 1000))
+        && data.lastMessage is string && data.lastMessage.size() >= 1 && data.lastMessage.size() <= 300
+        && data.lastSenderIsTeacher is bool
+        && data.hasUnreadForTeacher is bool
+        && data.hasUnreadForStudent is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDirectMessage(data) {
+      return data.senderId is string && data.senderId == request.auth.uid
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && data.isTeacher is bool && data.isTeacher == isAdmin()
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
+        && data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Student private profile
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId)
+        && incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['userId', 'displayName', 'email', 'avatarUrl', 'createdAt', 'updatedAt'])
+        && isValidStudentProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(userId)
+        && isValidStudentProfile(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'avatarUrl', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Lecture progress & highest quiz score
+      match /progress/{lectureId} {
+        allow get: if isOwner(userId) && isValidId(lectureId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(lectureId)
+          && incoming().lectureId == lectureId
+          && incoming().keys().hasAll(['userId', 'lectureId', 'completed', 'bestScore', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'lectureId', 'completed', 'bestScore', 'createdAt', 'updatedAt'])
+          && isValidLectureProgress(incoming());
+        allow update: if isOwner(userId) && isValidId(lectureId)
+          && isValidLectureProgress(incoming())
+          && incoming().userId == existing().userId
+          && incoming().lectureId == existing().lectureId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'bestScore', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(lectureId);
+      }
+
+      // Personal study notes
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(noteId)
+          && incoming().keys().hasAll(['userId', 'title', 'body', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'title', 'body', 'createdAt', 'updatedAt'])
+          && isValidStudentNote(incoming());
+        allow update: if isOwner(userId) && isValidId(noteId)
+          && isValidStudentNote(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      // Named exam reminders
+      match /alarms/{alarmId} {
+        allow get: if isOwner(userId) && isValidId(alarmId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(alarmId)
+          && incoming().keys().hasAll(['userId', 'name', 'whenLabel', 'triggerEpochMs', 'enabled', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'name', 'whenLabel', 'triggerEpochMs', 'enabled', 'createdAt', 'updatedAt'])
+          && isValidExamAlarm(incoming());
+        allow update: if isOwner(userId) && isValidId(alarmId)
+          && isValidExamAlarm(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'whenLabel', 'triggerEpochMs', 'enabled', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(alarmId);
+      }
+    }
+
+    // Global course config — read by signed-in students, write by verified admin
+    match /courseConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(configId)
+        && incoming().keys().hasAll(['countdownTitle', 'countdownTargetEpochMs', 'updatedAt'])
+        && incoming().keys().hasOnly(['countdownTitle', 'countdownTargetEpochMs', 'bannerImageUrl', 'bannerCaption', 'cloudflareBaseUrl', 'updatedAt'])
+        && isValidCourseConfig(incoming());
+      allow update: if isAdmin() && isValidId(configId)
+        && isValidCourseConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['countdownTitle', 'countdownTargetEpochMs', 'bannerImageUrl', 'bannerCaption', 'cloudflareBaseUrl', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Admin-created subjects/courses
+    match /customSubjects/{subjectId} {
+      allow get: if isSignedIn() && isValidId(subjectId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(subjectId)
+        && incoming().subjectId == subjectId
+        && incoming().keys().hasAll(['subjectId', 'yearId', 'name', 'teacher', 'updatedAt'])
+        && incoming().keys().hasOnly(['subjectId', 'yearId', 'name', 'teacher', 'updatedAt'])
+        && isValidCustomSubject(incoming());
+      allow update: if isAdmin() && isValidId(subjectId)
+        && isValidCustomSubject(incoming())
+        && incoming().subjectId == existing().subjectId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['yearId', 'name', 'teacher', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(subjectId);
+    }
+
+    // Admin-created lectures with multi-quality Google Drive links & ImgBB thumbnail
+    match /customLectures/{lectureId} {
+      allow get: if isSignedIn() && isValidId(lectureId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(lectureId)
+        && incoming().lectureId == lectureId
+        && incoming().keys().hasAll(['lectureId', 'subjectId', 'order', 'title', 'duration', 'lockedByAdmin', 'updatedAt'])
+        && incoming().keys().hasOnly(['lectureId', 'subjectId', 'order', 'title', 'duration', 'driveUrl', 'driveUrl720', 'driveUrl480', 'driveUrl360', 'thumbnailUrl', 'lockedByAdmin', 'updatedAt'])
+        && isValidCustomLecture(incoming());
+      allow update: if isAdmin() && isValidId(lectureId)
+        && isValidCustomLecture(incoming())
+        && incoming().lectureId == existing().lectureId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['subjectId', 'order', 'title', 'duration', 'driveUrl', 'driveUrl720', 'driveUrl480', 'driveUrl360', 'thumbnailUrl', 'lockedByAdmin', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(lectureId);
+    }
+
+    // Per-lecture admin overrides (ImgBB thumbnail URL, Google Drive multi-quality links, lock state)
+    match /lectureOverrides/{lectureId} {
+      allow get: if isSignedIn() && isValidId(lectureId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(lectureId)
+        && incoming().lectureId == lectureId
+        && incoming().keys().hasAll(['lectureId', 'lockedByAdmin', 'updatedAt'])
+        && incoming().keys().hasOnly(['lectureId', 'thumbnailUrl', 'videoUrl', 'driveUrl720', 'driveUrl480', 'driveUrl360', 'durationOverride', 'lockedByAdmin', 'updatedAt'])
+        && isValidLectureOverride(incoming());
+      allow update: if isAdmin() && isValidId(lectureId)
+        && isValidLectureOverride(incoming())
+        && incoming().lectureId == existing().lectureId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['thumbnailUrl', 'videoUrl', 'driveUrl720', 'driveUrl480', 'driveUrl360', 'durationOverride', 'lockedByAdmin', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(lectureId);
+    }
+
+    // YouTube-style lecture comments (signed-in students + verified teacher moderation)
+    match /lectureComments/{lectureId}/items/{commentId} {
+      allow get: if isSignedIn() && isValidId(lectureId) && isValidId(commentId);
+      allow list: if isSignedIn() && isValidId(lectureId);
+      allow create: if isSignedIn() && isValidId(lectureId) && isValidId(commentId)
+        && incoming().lectureId == lectureId
+        && incoming().keys().hasAll(['lectureId', 'authorId', 'authorName', 'authorIsTeacher', 'text', 'createdAt'])
+        && incoming().keys().hasOnly(['lectureId', 'authorId', 'authorName', 'authorAvatarUrl', 'authorIsTeacher', 'text', 'createdAt'])
+        && isValidLectureComment(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(lectureId) && isValidId(commentId)
+        && (isOwner(existing().authorId) || isAdmin());
+    }
+
+    // Group chat for all authenticated students + verified teacher moderation
+    match /groupMessages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(messageId)
+        && incoming().keys().hasAll(['senderId', 'senderName', 'isTeacher', 'text', 'createdAt'])
+        && incoming().keys().hasOnly(['senderId', 'senderName', 'senderAvatarUrl', 'isTeacher', 'text', 'createdAt'])
+        && isValidGroupMessage(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(messageId)
+        && (isOwner(existing().senderId) || isAdmin());
+    }
+
+    // Private 1-on-1 Q&A threads between a student and the verified teacher
+    match /teacherThreads/{studentUid} {
+      allow get: if isValidId(studentUid) && (isOwner(studentUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(studentUid)
+        && (isOwner(studentUid) || isAdmin())
+        && incoming().keys().hasAll(['studentId', 'studentName', 'lastMessage', 'lastSenderIsTeacher', 'hasUnreadForTeacher', 'hasUnreadForStudent', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['studentId', 'studentName', 'studentAvatarUrl', 'lastMessage', 'lastSenderIsTeacher', 'hasUnreadForTeacher', 'hasUnreadForStudent', 'createdAt', 'updatedAt'])
+        && isValidTeacherThread(incoming(), studentUid)
+        && (isAdmin() || (incoming().lastSenderIsTeacher == false && incoming().hasUnreadForStudent == false));
+      allow update: if isValidId(studentUid)
+        && isValidTeacherThread(incoming(), studentUid)
+        && incoming().studentId == existing().studentId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['studentName', 'studentAvatarUrl', 'lastMessage', 'lastSenderIsTeacher', 'hasUnreadForTeacher', 'hasUnreadForStudent', 'updatedAt']))
+          || (
+            isOwner(studentUid) && (
+              (incoming().diff(existing()).affectedKeys().hasOnly(['hasUnreadForStudent', 'updatedAt']) && incoming().hasUnreadForStudent == false)
+              || (
+                incoming().diff(existing()).affectedKeys().hasOnly(['studentName', 'studentAvatarUrl', 'lastMessage', 'lastSenderIsTeacher', 'hasUnreadForTeacher', 'hasUnreadForStudent', 'updatedAt'])
+                && incoming().lastSenderIsTeacher == false
+                && incoming().hasUnreadForTeacher == true
+                && incoming().hasUnreadForStudent == false
+              )
+            )
+          )
+        );
+      allow delete: if isAdmin() && isValidId(studentUid);
+
+      match /messages/{messageId} {
+        allow get: if isValidId(studentUid) && isValidId(messageId) && (isOwner(studentUid) || isAdmin());
+        allow list: if isValidId(studentUid) && (isOwner(studentUid) || isAdmin());
+        allow create: if isValidId(studentUid) && isValidId(messageId)
+          && (isOwner(studentUid) || isAdmin())
+          && incoming().keys().hasAll(['senderId', 'senderName', 'isTeacher', 'text', 'createdAt'])
+          && incoming().keys().hasOnly(['senderId', 'senderName', 'isTeacher', 'text', 'createdAt'])
+          && isValidDirectMessage(incoming());
+        allow update: if false;
+        allow delete: if isValidId(studentUid) && isValidId(messageId)
+          && (isOwner(existing().senderId) || isAdmin());
+      }
+    }
+  }
+}

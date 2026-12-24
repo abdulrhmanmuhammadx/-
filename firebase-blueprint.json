@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Private student profile record owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Student display name." },
+        "email": { "type": "string", "description": "Optional Google account email." },
+        "avatarUrl": { "type": "string", "description": "Optional HTTPS avatar photo URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "LectureProgress": {
+      "title": "LectureProgress",
+      "description": "Completion status and best quiz score for a lecture.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "lectureId": { "type": "string", "description": "Referenced lecture identifier." },
+        "completed": { "type": "boolean", "description": "Whether the student completed this lecture." },
+        "bestScore": { "type": "integer", "description": "Highest quiz score percentage (0..100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "lectureId", "completed", "bestScore", "createdAt", "updatedAt"]
+    },
+    "StudentNote": {
+      "title": "StudentNote",
+      "description": "Personal study note authored by a student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Short note title." },
+        "body": { "type": "string", "description": "Physics law or summary text." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "title", "body", "createdAt", "updatedAt"]
+    },
+    "ExamAlarm": {
+      "title": "ExamAlarm",
+      "description": "Named exam countdown reminder configured by a student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Reminder title." },
+        "whenLabel": { "type": "string", "description": "Human-readable Arabic trigger label." },
+        "triggerEpochMs": { "type": "integer", "description": "Target trigger epoch milliseconds." },
+        "enabled": { "type": "boolean", "description": "Whether the reminder is active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "name", "whenLabel", "triggerEpochMs", "enabled", "createdAt", "updatedAt"]
+    },
+    "CourseConfig": {
+      "title": "CourseConfig",
+      "description": "Global exam countdown and 16:9 home banner configuration managed by admin.",
+      "type": "object",
+      "properties": {
+        "countdownTitle": { "type": "string", "description": "Exam countdown heading." },
+        "countdownTargetEpochMs": { "type": "integer", "description": "Target exam timestamp in milliseconds." },
+        "bannerImageUrl": { "type": "string", "description": "Optional HTTPS URL for 16:9 home banner." },
+        "bannerCaption": { "type": "string", "description": "Optional banner overlay caption / Dynamic Island news." },
+        "cloudflareBaseUrl": { "type": "string", "description": "Optional legacy URL field." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["countdownTitle", "countdownTargetEpochMs", "updatedAt"]
+    },
+    "CustomSubject": {
+      "title": "CustomSubject",
+      "description": "Admin-created course/subject assigned to an academic year.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string", "description": "Unique subject identifier." },
+        "yearId": { "type": "string", "description": "Academic year identifier (y1..y4)." },
+        "name": { "type": "string", "description": "Course or subject display name." },
+        "teacher": { "type": "string", "description": "Instructor name." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["subjectId", "yearId", "name", "teacher", "updatedAt"]
+    },
+    "CustomLecture": {
+      "title": "CustomLecture",
+      "description": "Admin-created lecture with Google Drive multi-quality links and ImgBB thumbnail.",
+      "type": "object",
+      "properties": {
+        "lectureId": { "type": "string", "description": "Unique lecture identifier." },
+        "subjectId": { "type": "string", "description": "Parent subject identifier." },
+        "order": { "type": "integer", "description": "Display order inside the subject." },
+        "title": { "type": "string", "description": "Lecture title." },
+        "duration": { "type": "string", "description": "Duration label." },
+        "driveUrl": { "type": "string", "description": "Primary/1080p Google Drive link or file ID." },
+        "driveUrl720": { "type": "string", "description": "Optional 720p Google Drive link or file ID." },
+        "driveUrl480": { "type": "string", "description": "Optional 480p Google Drive link or file ID." },
+        "driveUrl360": { "type": "string", "description": "Optional 360p Google Drive link or file ID." },
+        "thumbnailUrl": { "type": "string", "description": "Optional HTTPS thumbnail URL." },
+        "lockedByAdmin": { "type": "boolean", "description": "Whether the lecture is locked by admin." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["lectureId", "subjectId", "order", "title", "duration", "lockedByAdmin", "updatedAt"]
+    },
+    "LectureOverride": {
+      "title": "LectureOverride",
+      "description": "Admin-managed thumbnail, Google Drive multi-quality links, duration override, and lock state for a seeded lecture.",
+      "type": "object",
+      "properties": {
+        "lectureId": { "type": "string", "description": "Referenced lecture identifier." },
+        "thumbnailUrl": { "type": "string", "description": "Optional HTTPS thumbnail URL (e.g. ImgBB)." },
+        "videoUrl": { "type": "string", "description": "Optional primary/1080p Google Drive link or file ID." },
+        "driveUrl720": { "type": "string", "description": "Optional 720p Google Drive link or file ID." },
+        "driveUrl480": { "type": "string", "description": "Optional 480p Google Drive link or file ID." },
+        "driveUrl360": { "type": "string", "description": "Optional 360p Google Drive link or file ID." },
+        "durationOverride": { "type": "string", "description": "Optional custom lecture duration label." },
+        "lockedByAdmin": { "type": "boolean", "description": "Whether the lecture is locked by admin." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["lectureId", "lockedByAdmin", "updatedAt"]
+    },
+    "LectureComment": {
+      "title": "LectureComment",
+      "description": "Public comment posted by a student or verified teacher on a specific lecture.",
+      "type": "object",
+      "properties": {
+        "lectureId": { "type": "string", "description": "Referenced lecture identifier." },
+        "authorId": { "type": "string", "description": "Firebase Auth UID of the comment author." },
+        "authorName": { "type": "string", "description": "Display name of the comment author." },
+        "authorAvatarUrl": { "type": "string", "description": "Optional HTTPS avatar URL." },
+        "authorIsTeacher": { "type": "boolean", "description": "True only when authored by verified admin email." },
+        "text": { "type": "string", "description": "Comment body text." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." }
+      },
+      "required": ["lectureId", "authorId", "authorName", "authorIsTeacher", "text", "createdAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Public course group chat message authored by a student or verified teacher.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "description": "Firebase Auth UID of the sender." },
+        "senderName": { "type": "string", "description": "Display name of the sender." },
+        "senderAvatarUrl": { "type": "string", "description": "Optional HTTPS avatar URL." },
+        "isTeacher": { "type": "boolean", "description": "True only when authored by verified admin email." },
+        "text": { "type": "string", "description": "Message body." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on send." }
+      },
+      "required": ["senderId", "senderName", "isTeacher", "text", "createdAt"]
+    },
+    "TeacherThread": {
+      "title": "TeacherThread",
+      "description": "Private 1-on-1 Q&A conversation summary between one student and the teacher.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Firebase Auth UID of the student." },
+        "studentName": { "type": "string", "description": "Student display name." },
+        "studentAvatarUrl": { "type": "string", "description": "Optional HTTPS avatar URL." },
+        "lastMessage": { "type": "string", "description": "Preview of the latest message." },
+        "lastSenderIsTeacher": { "type": "boolean", "description": "Whether the latest message came from the teacher." },
+        "hasUnreadForTeacher": { "type": "boolean", "description": "Unread indicator for the teacher console." },
+        "hasUnreadForStudent": { "type": "boolean", "description": "Unread indicator for the student." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when thread started." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest activity." }
+      },
+      "required": ["studentId", "studentName", "lastMessage", "lastSenderIsTeacher", "hasUnreadForTeacher", "hasUnreadForStudent", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Single message inside a private student-teacher thread.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "description": "Firebase Auth UID of the sender." },
+        "senderName": { "type": "string", "description": "Display name of the sender." },
+        "isTeacher": { "type": "boolean", "description": "True only when authored by verified admin email." },
+        "text": { "type": "string", "description": "Message body." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on send." }
+      },
+      "required": ["senderId", "senderName", "isTeacher", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private user profile isolated to its owner."
+    },
+    "/users/{userId}/progress/{lectureId}": {
+      "schema": { "$ref": "#/entities/LectureProgress" },
+      "description": "Per-user lecture completion and highest quiz score."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudentNote" },
+      "description": "Per-user study notes."
+    },
+    "/users/{userId}/alarms/{alarmId}": {
+      "schema": { "$ref": "#/entities/ExamAlarm" },
+      "description": "Per-user saved exam reminders."
+    },
+    "/courseConfig/{configId}": {
+      "schema": { "$ref": "#/entities/CourseConfig" },
+      "description": "Global countdown and banner read by authenticated students and managed by verified admin."
+    },
+    "/customSubjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/CustomSubject" },
+      "description": "Admin-created courses and subjects read by signed-in students."
+    },
+    "/customLectures/{lectureId}": {
+      "schema": { "$ref": "#/entities/CustomLecture" },
+      "description": "Admin-created lectures with Google Drive multi-quality links and ImgBB thumbnails."
+    },
+    "/lectureOverrides/{lectureId}": {
+      "schema": { "$ref": "#/entities/LectureOverride" },
+      "description": "Admin-managed seeded lecture thumbnail, multi-quality Drive links, duration override, and lock state."
+    },
+    "/lectureComments/{lectureId}/items/{commentId}": {
+      "schema": { "$ref": "#/entities/LectureComment" },
+      "description": "YouTube-style public comments under each lecture with teacher badge verification."
+    },
+    "/groupMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Shared course group chat for signed-in students and verified teacher."
+    },
+    "/teacherThreads/{studentUid}": {
+      "schema": { "$ref": "#/entities/TeacherThread" },
+      "description": "Private student-teacher Q&A thread summary."
+    },
+    "/teacherThreads/{studentUid}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Messages within a private student-teacher Q&A thread."
+    }
+  }
+}
